@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="Squawk.Api/Squawk.Api.csproj" />
+  <Project Path="Squawk.Domain/Squawk.Domain.csproj" />
+  <Project Path="Squawk.Infrastructure/Squawk.Infrastructure.csproj" />
 </Solution>

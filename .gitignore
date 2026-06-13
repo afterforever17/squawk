@@ -487,3 +487,4 @@ dist/
 out/
 .vite/
 *.local
+/backend/Squawk.Api/squawk.db

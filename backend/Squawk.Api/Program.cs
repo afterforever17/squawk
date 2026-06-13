@@ -1,3 +1,5 @@
+using Squawk.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -8,6 +10,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddCors(o =>
     o.AddPolicy("dev", p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
