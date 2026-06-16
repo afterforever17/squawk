@@ -1,6 +1,17 @@
-@Squawk.Api_HostAddress = http://localhost:5033
+@host = https://localhost:7279
 
-GET {{Squawk.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register (returns a token + auto-logs you in)
+POST {{host}}/api/auth/register
+Content-Type: application/json
 
-###
+{ "email": "demo@squawk.dev", "displayName": "Demo Pilot", "password": "squawk-pass-123" }
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "demo@squawk.dev", "password": "squawk-pass-123" }
+
+### Me — paste the token string from the login response
+GET {{host}}/api/auth/me
+Authorization: Bearer TOKEN_HERE
