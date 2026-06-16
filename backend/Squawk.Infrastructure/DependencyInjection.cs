@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Squawk.Domain.Entities;
+using Squawk.Infrastructure.Auth;
 using Squawk.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Squawk.Infrastructure
 {
@@ -14,6 +14,16 @@ namespace Squawk.Infrastructure
         {
             services.AddDbContext<SquawkDbContext>(options =>
                 options.UseSqlite(config.GetConnectionString("Default")));
+
+            var jwtSettings = config.GetSection("Jwt").Get<JwtSettings>();
+            if (jwtSettings is null)
+                throw new InvalidOperationException(
+                    "Missing Jwt configurator. Did you set Jwt:Key in user-secrets?");
+
+            services.AddSingleton(jwtSettings);
+            services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+            services.AddSingleton<IJwtTokenService, JwtTokenService>();
+
             return services;
         }
     }
