@@ -487,4 +487,8 @@ dist/
 out/
 .vite/
 *.local
-/backend/Squawk.Api/squawk.db
+
+# SQLite dev database — runtime only, real DB is on the Azure VM
+squawk.db
+squawk.db-shm
+squawk.db-wal

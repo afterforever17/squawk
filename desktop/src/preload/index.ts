@@ -1,8 +1,14 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
 const api = {}
+
+const auth = {
+  getToken: (): Promise<string | null> => ipcRenderer.invoke('auth:get'),
+  setToken: (token: string): Promise<void> => ipcRenderer.invoke('auth:set', token),
+  clearToken: (): Promise<void> => ipcRenderer.invoke('auth:clear')
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
@@ -11,6 +17,7 @@ if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('api', api)
+    contextBridge.exposeInMainWorld('auth', auth)
   } catch (error) {
     console.error(error)
   }

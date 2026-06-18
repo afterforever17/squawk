@@ -1,24 +1,24 @@
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useAuth } from '@/auth/useAuth'
+import { AuthPage } from '@/auth/AuthPage'
 
-function App() {
-  const [status, setStatus] = useState('not checked')
-  const check = async () => {
-    try {
-      const res = await fetch('https://localhost:7279/health')
-      const data = await res.json()
-      setStatus(data.status)
-    } catch (e) {
-      setStatus('failed — see console')
-      console.error(e)
-    }
-  }
+function Home() {
+  const { user, logout } = useAuth()
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-      <h1 className="text-3xl font-bold text-foreground">Squawk</h1>
-      <Button onClick={check}>Check API</Button>
-      <p className="text-muted-foreground">API status: {status}</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <p className="font-display text-2xl">Signed in as {user?.displayName}</p>
+      <button onClick={() => logout().catch(console.error)} className="text-sm text-muted-foreground underline">
+        Log out
+      </button>
     </div>
   )
 }
-export default App
+
+export function App() {
+  const { user, isLoading } = useAuth()
+  if (isLoading) {
+    return (
+      <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>
+    )
+  }
+  return user ? <Home /> : <AuthPage />
+}

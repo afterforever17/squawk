@@ -2,6 +2,7 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { clearToken, loadToken, saveToken } from './tokenStore'
 
 function createWindow(): void {
   // Create the browser window.
@@ -49,8 +50,10 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  // IPC
+  ipcMain.handle('auth:get', () => loadToken())
+  ipcMain.handle('auth:set', (_e, token) => saveToken(token))
+  ipcMain.handle('auth:clear', () => clearToken())
 
   createWindow()
 

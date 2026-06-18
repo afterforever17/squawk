@@ -4,9 +4,9 @@ namespace Squawk.Api.Dtos.Auth;
 
 public class LoginRequestDto
 {
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "Email is required.")]
     public string Email { get; set; } = null!;
 
-    [Required]
+    [Required(ErrorMessage = "Password is required.")]
     public string Password { get; set; } = null!;
 }
