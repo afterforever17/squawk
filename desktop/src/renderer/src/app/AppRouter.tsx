@@ -1,0 +1,45 @@
+import { HashRouter, Routes, Route } from 'react-router'
+import { AppShell } from './AppShell'
+import { HomePage } from './HomePage'
+import { WipPage } from './Wip'
+
+export function AppRouter() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<HomePage />} />
+          <Route
+            path="library"
+            element={<WipPage quote="I swear someone stole the whole shelf." />}
+          />
+          <Route
+            path="achievements"
+            element={<WipPage quote="Achievement unlocked: this page isn't finished." />}
+          />
+          <Route
+            path="badges"
+            element={<WipPage quote="The badges are still drying at the print shop." />}
+          />
+          <Route
+            path="tech-trees"
+            element={<WipPage quote="This tree refuses to grow on demand." />}
+          />
+          <Route
+            path="events"
+            element={<WipPage quote="This event has been postponed into next semester." />}
+          />
+          <Route
+            path="extensions"
+            element={<WipPage quote="Sorry, this page was procrastinated into oblivion." />}
+          />
+          <Route
+            path="admin"
+            element={<WipPage quote="Access granted. The content, however, has fled." />}
+          />
+          <Route path="*" element={<WipPage quote="This page wandered off the map." />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  )
+}

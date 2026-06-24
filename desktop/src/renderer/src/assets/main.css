@@ -88,12 +88,24 @@
   }
 }
 
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .animate-rise    { animation: rise   1s   cubic-bezier(.2,.75,.25,1) both; }
   .animate-fade-up { animation: fadeUp .6s  ease-out .15s both; }
+  .animate-float { animation: float 2.8s ease-in-out infinite; }
 }
 
 @layer base {
   * { border-color: var(--color-border); }
   body { background-color: var(--color-background); color: var(--color-foreground); }
 }
+
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: #4a443b; }
+* { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
