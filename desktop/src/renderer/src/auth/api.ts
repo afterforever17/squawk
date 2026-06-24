@@ -7,6 +7,7 @@ interface ErrorBody {
   errors?: Record<string, string[]>
 }
 
+
 export class ApiError extends Error {
   fields?: Record<string, string[]>
   constructor(message: string, fields?: Record<string, string[]>) {
@@ -14,6 +15,8 @@ export class ApiError extends Error {
     this.fields = fields
   }
 }
+
+export class SessionUnreachableError extends Error {}
 
 function errorMessage(data: ErrorBody | null): string {
   if (data?.message) return data.message
@@ -49,13 +52,21 @@ export function register(body: RegisterRequest): Promise<AuthResponse> {
 }
 
 export async function fetchMe(): Promise<AuthUser> {
-  const res = await fetch(`${API_BASE}/api/auth/me`, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-    signal: AbortSignal.timeout(8000),
-  })
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+      signal: AbortSignal.timeout(8000),
+    })
+  } catch {
+    throw new SessionUnreachableError()
+  }
 
+  if (res.status === 401) {
+    throw new Error('Session expired')
+  }
   if (!res.ok) {
-    throw new Error('Not authenticated')
+    throw new SessionUnreachableError()
   }
 
   return res.json()

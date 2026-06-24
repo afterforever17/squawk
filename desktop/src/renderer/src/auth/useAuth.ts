@@ -1,5 +1,11 @@
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { login as loginRequest, register as registerRequest, fetchMe } from './api'
+import {
+  login as loginRequest,
+  register as registerRequest,
+  fetchMe,
+  SessionUnreachableError
+} from './api'
 import { getToken, saveToken, clearToken } from './token'
 import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from './types'
 
@@ -10,7 +16,7 @@ function toUser(res: AuthResponse): AuthUser {
     userId: res.userId,
     email: res.email,
     displayName: res.displayName,
-    role: res.role,
+    role: res.role
   }
 }
 
@@ -21,16 +27,24 @@ export function useAuth() {
     queryKey: ME_KEY,
     queryFn: fetchMe,
     enabled: getToken() !== null,
-    retry: false,
-    refetchOnWindowFocus: false,
+    retry: (failureCount, error) => error instanceof SessionUnreachableError && failureCount < 3,
+    refetchOnWindowFocus: false
   })
+
+  const unreachable = meQuery.error instanceof SessionUnreachableError
+
+  useEffect(() => {
+    if (meQuery.isError && !unreachable) {
+      clearToken().then(() => queryClient.setQueryData(ME_KEY, null))
+    }
+  }, [meQuery.isError, unreachable, queryClient])
 
   const loginMutation = useMutation({
     mutationFn: (body: LoginRequest) => loginRequest(body),
     onSuccess: async (res) => {
       await saveToken(res.token)
       queryClient.setQueryData(ME_KEY, toUser(res))
-    },
+    }
   })
 
   const registerMutation = useMutation({
@@ -38,7 +52,7 @@ export function useAuth() {
     onSuccess: async (res) => {
       await saveToken(res.token)
       queryClient.setQueryData(ME_KEY, toUser(res))
-    },
+    }
   })
 
   async function logout() {
@@ -49,8 +63,10 @@ export function useAuth() {
   return {
     user: meQuery.data ?? null,
     isLoading: meQuery.isLoading,
+    unreachable,
+    retry: meQuery.refetch,
     login: loginMutation.mutateAsync,
     register: registerMutation.mutateAsync,
-    logout,
+    logout
   }
 }

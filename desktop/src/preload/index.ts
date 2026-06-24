@@ -10,6 +10,11 @@ const auth = {
   clearToken: (): Promise<void> => ipcRenderer.invoke('auth:clear')
 }
 
+const steam = {
+  link: (args: { loginUrl: string; returnUrl: string }): Promise<string> =>
+    ipcRenderer.invoke('steam:link', args)
+}
+
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
@@ -18,6 +23,7 @@ if (process.contextIsolated) {
     contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('api', api)
     contextBridge.exposeInMainWorld('auth', auth)
+    contextBridge.exposeInMainWorld('steam', steam)
   } catch (error) {
     console.error(error)
   }

@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { clearToken, loadToken, saveToken } from './tokenStore'
+import { openSteamLogin } from './steamLink'
 
 function createWindow(): void {
   // Create the browser window.
@@ -56,6 +57,13 @@ app.whenReady().then(() => {
   ipcMain.handle('auth:get', () => loadToken())
   ipcMain.handle('auth:set', (_e, token) => saveToken(token))
   ipcMain.handle('auth:clear', () => clearToken())
+  ipcMain.handle(
+    'steam:link',
+    (event, { loginUrl, returnUrl }: { loginUrl: string; returnUrl: string }) => {
+      const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined
+      return openSteamLogin(parent, loginUrl, returnUrl)
+    }
+  )
 
   createWindow()
 

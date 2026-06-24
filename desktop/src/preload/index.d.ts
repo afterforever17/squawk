@@ -9,6 +9,9 @@ declare global {
       setToken(token: string): Promise<void>
       clearToken(): Promise<void>
     }
+    steam: {
+      link(args: { loginUrl: string; returnUrl: string }): Promise<string>
+    }
   }
 }
 

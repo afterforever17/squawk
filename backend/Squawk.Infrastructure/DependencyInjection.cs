@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Squawk.Domain.Entities;
 using Squawk.Infrastructure.Auth;
 using Squawk.Infrastructure.Persistence;
+using Squawk.Infrastructure.Steam;
 
 namespace Squawk.Infrastructure
 {
@@ -23,6 +24,11 @@ namespace Squawk.Infrastructure
             services.AddSingleton(jwtSettings);
             services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
             services.AddSingleton<IJwtTokenService, JwtTokenService>();
+
+            var steamSettings = config.GetSection("Steam").Get<SteamSettings>() ?? new SteamSettings();
+            services.AddSingleton(steamSettings);
+            services.AddHttpClient<ISteamOpenIdService, SteamOpenIdService>();
+            services.AddHttpClient<ISteamWebApiClient, SteamWebApiClient>();
 
             return services;
         }

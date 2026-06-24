@@ -2,6 +2,7 @@ import { HashRouter, Routes, Route } from 'react-router'
 import { AppShell } from './AppShell'
 import { HomePage } from './HomePage'
 import { WipPage } from './Wip'
+import { LinkSteamPage } from '@/steam/LinkSteamPage'
 
 export function AppRouter() {
   return (
@@ -9,6 +10,7 @@ export function AppRouter() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
+          <Route path="link-steam" element={<LinkSteamPage />} />
           <Route
             path="library"
             element={<WipPage quote="I swear someone stole the whole shelf." />}
