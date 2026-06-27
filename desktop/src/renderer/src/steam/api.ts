@@ -1,25 +1,5 @@
-import { API_BASE } from '../lib/config'
-import { getToken } from '../auth/token'
 import type { SteamConnection, SteamLoginUrl } from './types'
-
-interface ErrorBody {
-  message?: string
-}
-
-function authedFetch(path: string, init?: RequestInit): Promise<Response> {
-  return fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      ...(init?.headers ?? {}),
-      Authorization: `Bearer ${getToken()}`
-    }
-  })
-}
-
-async function readError(res: Response): Promise<string> {
-  const data = (await res.json().catch(() => null)) as ErrorBody | null
-  return data?.message ?? 'Something went wrong. Please try again.'
-}
+import { authedFetch, readError } from '@renderer/lib/http'
 
 export async function getLoginUrl(): Promise<SteamLoginUrl> {
   const res = await authedFetch('/api/steam/login-url')

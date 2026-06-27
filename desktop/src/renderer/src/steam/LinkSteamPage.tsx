@@ -16,13 +16,13 @@ export function LinkSteamPage() {
   return (
     <div className="grid min-h-full place-items-center px-8 py-7">
       <div className="max-w-110 text-center">
-        <div className="mx-auto grid size-21 place-items-center rounded-[20px] border border-[#33506f] bg-[#1b2838] text-[#cfe0f0]">
+        <div className="mx-auto grid size-21 place-items-center rounded-2xl border border-[#33506f] bg-[#1b2838] text-[#cfe0f0]">
           <SiSteam className="size-11" />
         </div>
         <h1 className="mt-4.5 font-display text-[30px] tracking-[0.5px]">
           Connect your Steam account
         </h1>
-        <div className="mx-auto mt-4 flex h-0.75 w-18 overflow-hidden rounded-[3px]">
+        <div className="mx-auto mt-4 flex h-0.75 w-18 overflow-hidden rounded-xs">
           <span className="flex-1 bg-brand-red" />
           <span className="flex-1 bg-brand-yellow" />
           <span className="flex-1 bg-brand-green" />
@@ -34,7 +34,7 @@ export function LinkSteamPage() {
           <button
             onClick={handleSignIn}
             disabled={isLinking}
-            className="inline-flex h-11 items-center justify-center gap-2.25 rounded-[11px] border border-[#33506f] bg-[#1b2838] px-5.5 text-[15px] font-semibold text-[#EDE6D6] transition-colors hover:bg-[#223349] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 items-center justify-center gap-2.25 rounded-xl border border-[#33506f] bg-[#1b2838] px-5.5 text-[15px] font-semibold text-foreground transition-colors hover:bg-[#223349] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <SiSteam className="size-4.5" />
             {isLinking ? 'Waiting for Steam…' : 'Sign in through Steam'}

@@ -1,11 +1,10 @@
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { BrandBand } from '@/components/brand/BrandBand'
 import { Wip } from './Wip'
-
 export function ProfileDialog() {
   return (
     <Dialog>
-      <DialogTrigger className="mt-3.5 w-full rounded-[9px] border border-border py-2.25 text-[13px] font-medium transition-colors hover:bg-accent">
+      <DialogTrigger className="mt-3.5 w-full rounded-lg border border-border py-2.25 text-sm font-medium transition-colors hover:bg-accent">
         View profile
       </DialogTrigger>
       <DialogContent

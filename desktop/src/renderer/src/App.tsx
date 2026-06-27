@@ -21,7 +21,7 @@ export function App() {
           </p>
           <button
             onClick={() => retry()}
-            className="mt-6 inline-flex h-11 items-center justify-center rounded-[11px] bg-primary px-5.5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-[#5fb56e]"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5.5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             Try again
           </button>

@@ -7,7 +7,7 @@ export function NotificationBell() {
     <Popover>
       <PopoverTrigger
         aria-label="Notifications"
-        className="grid size-10.5 flex-none place-items-center rounded-[11px] border border-border bg-card text-foreground transition-colors hover:bg-accent"
+        className="grid size-10.5 flex-none place-items-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-accent"
       >
         <Bell className="size-5" />
       </PopoverTrigger>

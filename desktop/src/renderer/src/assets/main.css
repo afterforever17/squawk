@@ -60,6 +60,8 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   
+  --color-primary-hover: #5fb56e;
+  
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Russo One', sans-serif;
 

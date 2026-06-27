@@ -94,6 +94,40 @@ namespace Squawk.Api.Controllers
             return Ok(link is null ? new SteamConnectionDto { Connected = false } : ToDto(link));
         }
 
+        [HttpGet("owned-games")]
+        public async Task<ActionResult<IReadOnlyList<SteamOwnedGameDto>>> GetOwnedGames()
+        {
+            var userId = CurrentUserId;
+
+            var link = await _db.ExternalAccountLinks
+                .FirstOrDefaultAsync(l => l.UserId == userId && l.Provider == ExternalProvider.Steam);
+            if (link is null)
+                return BadRequest(new { message = "Connect your Steam account first." });
+
+            try
+            {
+                var games = await _steamApi.GetOwnedGamesAsync(link.ExternalId);
+
+                var dtos = new List<SteamOwnedGameDto>();
+                foreach (var game in games)
+                {
+                    dtos.Add(new SteamOwnedGameDto
+                    {
+                        AppId = game.AppId,
+                        Name = game.Name,
+                        PlaytimeMinutes = game.PlaytimeMinutes,
+                        HasStats = game.HasStats,
+                    });
+                }
+
+                return Ok(dtos);
+            }
+            catch
+            {
+                return StatusCode(502, new { message = "Couldn't load your Steam games. Please try again." });
+            }
+        }
+
         [HttpDelete("connection")]
         public async Task<IActionResult> Disconnect()
         {
