@@ -4,3 +4,10 @@ export interface OwnedGame {
   playtimeMinutes: number
   hasStats: boolean
 }
+
+export interface ImportSummary {
+  gamesImported: number
+  achievementsTotal: number
+  achievementsUnlocked: number
+  gamesSkipped: number
+}
