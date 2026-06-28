@@ -66,7 +66,8 @@ namespace Squawk.Infrastructure.Steam
                     AppId = game.GetProperty("appid").GetInt32(),
                     Name = game.TryGetProperty("name", out var name) ? name.GetString() ?? string.Empty : string.Empty,
                     PlaytimeMinutes = game.TryGetProperty("playtime_forever", out var pt) ? pt.GetInt32() : 0,
-                    HasStats = game.TryGetProperty("has_community_visible_stats", out var hs) && hs.GetBoolean()
+                    HasStats = game.TryGetProperty("has_community_visible_stats", out var hs) && hs.GetBoolean(),
+                    IconHash = game.TryGetProperty("img_icon_url", out var icon) ? icon.GetString() : null
                 });
             }
 

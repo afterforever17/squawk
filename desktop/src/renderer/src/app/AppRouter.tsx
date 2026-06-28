@@ -4,6 +4,7 @@ import { HomePage } from './HomePage'
 import { WipPage } from './Wip'
 import { LinkSteamPage } from '@/steam/LinkSteamPage'
 import { ImportPage } from '@renderer/import/ImportPage'
+import { LibraryPage } from '@renderer/library/LibraryPage'
 
 export function AppRouter() {
   return (
@@ -13,10 +14,7 @@ export function AppRouter() {
           <Route index element={<HomePage />} />
           <Route path="link-steam" element={<LinkSteamPage />} />
           <Route path="import" element={<ImportPage />} />
-          <Route
-            path="library"
-            element={<WipPage quote="I swear someone stole the whole shelf." />}
-          />
+          <Route path="library" element={<LibraryPage />} />
           <Route
             path="achievements"
             element={<WipPage quote="Achievement unlocked: this page isn't finished." />}

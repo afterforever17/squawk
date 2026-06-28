@@ -120,6 +120,7 @@ namespace Squawk.Api.Controllers
                         Name = game.Name,
                         PlaytimeMinutes = game.PlaytimeMinutes,
                         HasStats = game.HasStats,
+                        IconHash = game.IconHash
                     });
                 }
 

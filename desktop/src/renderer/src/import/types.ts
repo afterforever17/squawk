@@ -3,6 +3,7 @@ export interface OwnedGame {
   name: string
   playtimeMinutes: number
   hasStats: boolean
+  iconHash?: string | null
 }
 
 export interface ImportSummary {

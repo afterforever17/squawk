@@ -10,5 +10,6 @@ namespace Squawk.Infrastructure.Steam
         public string Name { get; set; } = null!;
         public int PlaytimeMinutes { get; set; }
         public bool HasStats { get; set; }
+        public string? IconHash { get; set; }
     }
 }

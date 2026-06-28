@@ -5,6 +5,8 @@ import { BrandBand } from '@/components/brand/BrandBand'
 import { navItems, type NavItem } from './navItems'
 import { ProfileDialog } from './ProfileDialog'
 import { SettingsDialog } from './SettingsDialog'
+import { SyncStatus } from './SyncStatus'
+
 function SidebarNavItem({ item }: { item: NavItem }) {
   const Icon = item.icon
   return (
@@ -62,16 +64,7 @@ export function Sidebar() {
         {user?.role === 'Admin' && adminItem && <SidebarNavItem item={adminItem} />}
       </div>
       <div className="border-t border-border px-3 pt-2.5 pb-3">
-        <div className="flex items-center gap-2 py-1 pl-3 pr-1 text-sm text-muted-foreground">
-          <span className="size-2 rounded-full bg-muted-foreground" />
-          <span className="flex-1">Not synced yet</span>
-          <button
-            aria-label="Sync now"
-            className="grid size-7 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <RefreshCw className="size-4" />
-          </button>
-        </div>
+        <SyncStatus />
         <SettingsDialog />
         <button
           onClick={() => logout().catch(console.error)}

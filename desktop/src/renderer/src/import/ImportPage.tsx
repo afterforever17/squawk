@@ -5,6 +5,7 @@ import { useOwnedGames } from './useOwnedGames'
 import { useImportGames } from './useImportGames'
 import type { OwnedGame, ImportSummary } from './types'
 import { Button } from '@/components/ui/button'
+import { TitleRule } from '@renderer/components/brand/TitleRule'
 
 const coverGradients = [
   'linear-gradient(150deg,#5fb56e,#28532f)',
@@ -264,6 +265,30 @@ function GameCard({
   )
 }
 
+function ImportRowIcon({ game }: { game: OwnedGame }) {
+  const [iconFailed, setIconFailed] = useState(false)
+  const iconUrl = game.iconHash
+    ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${game.appId}/${game.iconHash}.jpg`
+    : null
+
+  return (
+    <span
+      className="relative grid size-10 flex-none place-items-center overflow-hidden rounded-lg font-display text-lg text-primary-foreground"
+      style={{ background: coverGradients[game.appId % coverGradients.length] }}
+    >
+      {game.name.charAt(0).toUpperCase()}
+      {iconUrl && !iconFailed && (
+        <img
+          src={iconUrl}
+          alt=""
+          onError={() => setIconFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+    </span>
+  )
+}
+
 function ImportingView({ games }: { games: OwnedGame[] }) {
   return (
     <div className="flex min-h-full flex-col">
@@ -294,12 +319,7 @@ function ImportingView({ games }: { games: OwnedGame[] }) {
               key={game.appId}
               className="flex items-center gap-3.5 border-b border-border px-4 py-2.75 last:border-b-0"
             >
-              <span
-                className="grid size-10 flex-none place-items-center rounded-lg font-display text-lg text-primary-foreground"
-                style={{ background: coverGradients[game.appId % coverGradients.length] }}
-              >
-                {game.name.charAt(0).toUpperCase()}
-              </span>
+              <ImportRowIcon game={game} />
               <span className="flex-1 truncate text-sm font-semibold">{game.name}</span>
               <span className="flex flex-none items-center gap-1.75 text-sm text-muted-foreground">
                 <RefreshCw className="animate-import-spin size-4" />
@@ -327,7 +347,7 @@ function DoneView({
       <div className="w-full max-w-130 text-center">
         <CircleCheckBig strokeWidth={1.6} className="mx-auto size-15 text-brand-green" />
         <h1 className="mt-4.5 font-display text-3xl tracking-[0.5px]">Import complete</h1>
-        <TitleRule />
+        <TitleRule className="mx-auto mt-4 w-18" />
 
         <div className="mt-5.5 flex flex-wrap justify-center gap-3.5">
           <Stat value={summary.gamesImported} label="Games" />
@@ -374,16 +394,6 @@ function Stat({
       <div className="mt-2.25 text-xs uppercase tracking-[0.6px] text-muted-foreground">
         {label}
       </div>
-    </div>
-  )
-}
-
-function TitleRule() {
-  return (
-    <div className="mx-auto mt-4 flex h-0.75 w-18 overflow-hidden rounded-xs">
-      <span className="flex-1 bg-brand-red" />
-      <span className="flex-1 bg-brand-yellow" />
-      <span className="flex-1 bg-brand-green" />
     </div>
   )
 }
