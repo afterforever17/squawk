@@ -8,6 +8,7 @@ using Squawk.Domain.Enums;
 using Squawk.Infrastructure.Persistence;
 using Squawk.Infrastructure.Steam;
 using System.Security.Claims;
+using Squawk.Infrastructure.Import;
 
 namespace Squawk.Api.Controllers
 {
@@ -19,12 +20,14 @@ namespace Squawk.Api.Controllers
         private readonly SquawkDbContext _db;
         private readonly ISteamOpenIdService _openId;
         private readonly ISteamWebApiClient _steamApi;
+        private readonly LibraryImportService _importService;
 
-        public SteamController(SquawkDbContext db, ISteamOpenIdService openId, ISteamWebApiClient steamApi)
+        public SteamController(SquawkDbContext db, ISteamOpenIdService openId, ISteamWebApiClient steamApi, LibraryImportService importService)
         {
             _db = db;
             _openId = openId;
             _steamApi = steamApi;
+            _importService = importService;
         }
 
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -125,6 +128,32 @@ namespace Squawk.Api.Controllers
             catch
             {
                 return StatusCode(502, new { message = "Couldn't load your Steam games. Please try again." });
+            }
+        }
+
+        [HttpPost("import")]
+        public async Task<ActionResult<ImportSummaryDto>> ImportGames(ImportGamesRequestDto req)
+        {
+            var userId = CurrentUserId;
+
+            var link = await _db.ExternalAccountLinks.FirstOrDefaultAsync(l => l.UserId == userId && l.Provider == ExternalProvider.Steam);
+            if (link is null) return BadRequest(new { messge = "Connect your Steam account first." });
+
+            try
+            {
+                var summary = await _importService.ImportAsync(link, req.AppIds);
+
+                return Ok(new ImportSummaryDto
+                {
+                    GamesImported = summary.GamesImported,
+                    AchievementsTotal = summary.AchievementsTotal,
+                    AchievementsUnlocked = summary.AchievementsUnlocked,
+                    GamesSkipped = summary.GamesSkipped
+                });
+            }
+            catch
+            {
+                return StatusCode(502, new { message = "Couldn't import your Steam games. Please try again," });
             }
         }
 

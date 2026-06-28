@@ -10,7 +10,7 @@ Content-Type: application/json
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "demo@squawk.dev", "password": "squawk-pass-123" }
+{ "email": "pipa@squawk.dev", "password": "12345678" }
 
 ### Me — paste the token string from the login response
 GET {{host}}/api/auth/me

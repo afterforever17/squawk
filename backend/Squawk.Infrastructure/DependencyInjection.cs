@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Squawk.Domain.Entities;
 using Squawk.Infrastructure.Auth;
+using Squawk.Infrastructure.Import;
 using Squawk.Infrastructure.Persistence;
 using Squawk.Infrastructure.Steam;
 
@@ -29,6 +30,10 @@ namespace Squawk.Infrastructure
             services.AddSingleton(steamSettings);
             services.AddHttpClient<ISteamOpenIdService, SteamOpenIdService>();
             services.AddHttpClient<ISteamWebApiClient, SteamWebApiClient>();
+
+            services.AddScoped<IGameLibraryProvider, SteamGameLibraryProvider>();
+            services.AddScoped<IGameLibraryProvider, XboxGameLibraryProvider>();
+            services.AddScoped<LibraryImportService>();
 
             return services;
         }

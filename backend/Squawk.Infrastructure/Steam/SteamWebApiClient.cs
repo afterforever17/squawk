@@ -72,5 +72,100 @@ namespace Squawk.Infrastructure.Steam
 
             return result;
         }
+
+        public async Task<SteamGameSchema> GetSchemaForGameAsync(int appId, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(_settings.ApiKey))
+                throw new InvalidOperationException("Steam API key is not configured.");
+
+            var url = $"https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/" +
+                $"?key={_settings.ApiKey}&appid={appId}&l=english";
+
+            using var response = await _http.GetAsync(url, ct);
+            response.EnsureSuccessStatusCode();
+
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+            var schema = new SteamGameSchema();
+
+            if (!doc.RootElement.TryGetProperty("game", out var game))
+                return schema;
+
+            schema.GameName = game.TryGetProperty("gameName", out var gn) ? gn.GetString() ?? string.Empty : string.Empty;
+
+            if (!game.TryGetProperty("availableGameStats", out var stats) || !stats.TryGetProperty("achievements", out var achievements))
+                return schema;
+
+            var list = new List<SteamSchemaAchievement>();
+            foreach (var a in achievements.EnumerateArray())
+            {
+                list.Add(new SteamSchemaAchievement
+                {
+                    ApiName = a.GetProperty("name").GetString() ?? string.Empty,
+                    DisplayName = a.TryGetProperty("displayName", out var dn) ? dn.GetString() ?? string.Empty : string.Empty,
+                    Description = a.TryGetProperty("description", out var de) ? de.GetString() : null,
+                    IconUrl = a.TryGetProperty("icon", out var ic) ? ic.GetString() : null,
+                    IconGrayUrl = a.TryGetProperty("icongray", out var icg) ? icg.GetString() : null,
+                    IsHidden = a.TryGetProperty("hidden", out var hd) && hd.ValueKind == JsonValueKind.Number && hd.GetInt32() == 1
+                });
+            }
+
+            schema.Achievements = list;
+            return schema;
+        }
+
+        public async Task<IReadOnlyList<SteamPlayerAchievement>> GetPlayerAchievementsAsync(string steamId, int appId, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(_settings.ApiKey))
+                throw new InvalidOperationException("Steam API key is not configured.");
+
+            try
+            {
+                var url = $"https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/" +
+                    $"?key={_settings.ApiKey}&steamid={steamId}&appid={appId}";
+
+                using var response = await _http.GetAsync(url, ct);
+                if (!response.IsSuccessStatusCode)
+                    return [];
+
+                await using var stream = await response.Content.ReadAsStreamAsync(ct);
+                using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+                if (!doc.RootElement.TryGetProperty("playerstats", out var playerStats))
+                    return [];
+
+                var success = playerStats.TryGetProperty("success", out var s) && s.GetBoolean();
+                if (!success || !playerStats.TryGetProperty("achievements", out var achievements))
+                    return [];
+
+                var list = new List<SteamPlayerAchievement>();
+                foreach (var a in achievements.EnumerateArray())
+                {
+                    var achieved = a.TryGetProperty("achieved", out var ac)
+                        && ac.ValueKind == JsonValueKind.Number && ac.GetInt32() == 1;
+
+                    DateTimeOffset? unlockedAt = null;
+                    if (achieved && a.TryGetProperty("unlocktime", out var ut) && ut.ValueKind == JsonValueKind.Number)
+                    {
+                        var unix = ut.GetInt64();
+                        if (unix > 0) unlockedAt = DateTimeOffset.FromUnixTimeSeconds(unix);
+                    }
+
+                    list.Add(new SteamPlayerAchievement
+                    {
+                        ApiName = a.GetProperty("apiname").GetString() ?? string.Empty,
+                        Achieved = achieved,
+                        UnlockedAt = unlockedAt
+                    });
+                }
+
+                return list;
+            }
+            catch
+            {
+                return [];
+            }
+        }
     }
 }
