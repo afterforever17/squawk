@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router'
-import { RefreshCw, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '@/auth/useAuth'
 import { BrandBand } from '@/components/brand/BrandBand'
 import { navItems, type NavItem } from './navItems'

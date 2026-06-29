@@ -12,7 +12,7 @@ namespace Squawk.Domain.Entities
         public string? Description { get; set; }
         public string? IconUrl { get; set; }
         public string? IconGrayUrl { get; set; }
-        public bool isHidden { get; set; }
+        public bool IsHidden { get; set; }
         public double? GlobalUnlockPercent { get; set; }
 
         public ICollection<AchievementTag> Tags { get; set; } = new List<AchievementTag>();

@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Squawk.Api.Dtos.Library;
 using Squawk.Infrastructure.Persistence;
 using System.Security.Claims;
+using Squawk.Api.Dtos.Achievements;
+using Squawk.Domain.Enums;
 
 namespace Squawk.Api.Controllers
 {
@@ -54,6 +56,73 @@ namespace Squawk.Api.Controllers
                 .ToList();
 
             return Ok(library);
+        }
+
+        [HttpGet("{appId:int}")]
+        public async Task<ActionResult<GameAchievementsDto>> GetGameAchievements(int appId)
+        {
+            var userId = CurrentUserId;
+            var externalGameId = appId.ToString();
+
+            var importedGame = await _db.ImportedGames
+                .Where(ig => ig.ExternalAccountLink.UserId == userId && ig.GameId != null && ig.ExternalGameId == externalGameId)
+                .Select(ig => new { ig.GameId, ig.Name, ig.PlaytimeForeverMinutes, ig.Game!.IsCurated })
+                .FirstOrDefaultAsync();
+
+            if (importedGame is null) return NotFound();
+
+            var catalogue = await _db.Achievements
+                .Where(a => a.GameId == importedGame.GameId)
+                .Select(a => new
+                {
+                    a.Id,
+                    a.ApiName,
+                    a.DisplayName,
+                    a.Description,
+                    a.IconUrl,
+                    a.IconGrayUrl,
+                    a.IsHidden,
+                    a.GlobalUnlockPercent,
+                    Tags = a.Tags.Select(t => t.Label).ToList()
+                })
+                .ToListAsync();
+
+            var progress = await _db.UserAchievements
+                .Where(ua => ua.UserId == userId && ua.Achievement.GameId == importedGame.GameId)
+                .Select(ua => new { ua.AchievementId, ua.IsUnlocked, ua.UnlockedAt })
+                .ToDictionaryAsync(ua => ua.AchievementId);
+
+            var achievements = catalogue
+                .Select(a =>
+                {
+                    progress.TryGetValue(a.Id, out var p);
+                    var unlocked = p?.IsUnlocked ?? false;
+                    return new AchievementDto
+                    {
+                        ApiName = a.ApiName,
+                        DisplayName = a.DisplayName,
+                        Description = a.Description,
+                        IconUrl = a.IconUrl,
+                        IconGrayUrl = a.IconGrayUrl,
+                        IsHidden = a.IsHidden,
+                        GlobalUnlockPercent = a.GlobalUnlockPercent,
+                        IsUnlocked = unlocked,
+                        UnlockedAt = unlocked ? p?.UnlockedAt : null,
+                        Tags = a.Tags
+                    };
+                })
+                .ToList();
+
+            return Ok(new GameAchievementsDto
+            {
+                AppId = appId,
+                Name = importedGame.Name,
+                IsCurated = importedGame.IsCurated,
+                PlaytimeMinutes = importedGame.PlaytimeForeverMinutes,
+                AchievementsTotal = achievements.Count,
+                AchievementsUnlocked = achievements.Count(a => a.IsUnlocked),
+                Achievements = achievements
+            });
         }
     }
 }

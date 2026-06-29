@@ -5,6 +5,8 @@ import { WipPage } from './Wip'
 import { LinkSteamPage } from '@/steam/LinkSteamPage'
 import { ImportPage } from '@renderer/import/ImportPage'
 import { LibraryPage } from '@renderer/library/LibraryPage'
+import { AchievementsPage } from '@/achievements/AchievementsPage'
+import { GameAchievementsPage } from '@/achievements/GameAchievementsPage'
 
 export function AppRouter() {
   return (
@@ -15,10 +17,8 @@ export function AppRouter() {
           <Route path="link-steam" element={<LinkSteamPage />} />
           <Route path="import" element={<ImportPage />} />
           <Route path="library" element={<LibraryPage />} />
-          <Route
-            path="achievements"
-            element={<WipPage quote="Achievement unlocked: this page isn't finished." />}
-          />
+          <Route path="library/:appId" element={<GameAchievementsPage />} />
+          <Route path="achievements" element={<AchievementsPage />} />
           <Route
             path="badges"
             element={<WipPage quote="The badges are still drying at the print shop." />}

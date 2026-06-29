@@ -8,6 +8,7 @@ import { TitleRule } from '@/components/brand/TitleRule'
 import { useSteamConnection } from '@/steam/useSteamConnection'
 import { useLibrary } from './useLibrary'
 import type { LibraryGame } from './types'
+import { CompletionRing } from '@/components/CompletionRing'
 
 const coverGradients = [
   'linear-gradient(150deg,#5fb56e,#28532f)',
@@ -128,48 +129,20 @@ export function LibraryPage() {
             No games match “{filter}”.
           </div>
         ) : (
-          visible.map((game) => <GameCard key={game.appId} game={game} />)
+          visible.map((game) => (
+            <GameCard
+              key={game.appId}
+              game={game}
+              onOpen={() => navigate(`/library/${game.appId}`)}
+            />
+          ))
         )}
       </div>
     </div>
   )
 }
 
-function CompletionRing({ pct }: { pct: number }) {
-  const radius = 30
-  const circumference = 2 * Math.PI * radius
-  const offset = circumference * (1 - pct / 100)
-  return (
-    <div className="relative size-19.5">
-      <svg viewBox="0 0 72 72" className="size-full -rotate-90">
-        <circle
-          cx="36"
-          cy="36"
-          r={radius}
-          fill="none"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="6"
-        />
-        <circle
-          cx="36"
-          cy="36"
-          r={radius}
-          fill="none"
-          stroke="var(--brand-green)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center font-display text-lg text-foreground">
-        {pct}%
-      </span>
-    </div>
-  )
-}
-
-function GameCard({ game }: { game: LibraryGame }) {
+function GameCard({ game, onOpen }: { game: LibraryGame; onOpen: () => void }) {
   const [coverFailed, setCoverFailed] = useState(false)
   const gradient = coverGradients[game.appId % coverGradients.length]
   const coverUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appId}/library_600x900.jpg`
@@ -179,76 +152,89 @@ function GameCard({ game }: { game: LibraryGame }) {
     : 0
 
   return (
-    <div className="group relative aspect-2/3 overflow-hidden rounded-xl bg-card shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.75 hover:shadow-[0_9px_24px_rgba(0,0,0,0.42)]">
-      <div className="absolute inset-0 grid place-items-center" style={{ background: gradient }}>
-        <span className="font-display text-5xl text-[rgba(20,18,16,0.55)]">
-          {game.name.charAt(0).toUpperCase()}
-        </span>
-      </div>
-
-      {!coverFailed && (
-        <img
-          src={coverUrl}
-          alt=""
-          onError={() => setCoverFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      )}
-
-      <div
-        className="absolute inset-x-0 bottom-0 flex flex-col gap-0.75 px-3 pb-3.25 pt-7 text-left"
-        style={{
-          background:
-            'linear-gradient(to top, rgba(14,13,11,0.94) 26%, rgba(14,13,11,0.5) 60%, transparent)'
-        }}
-      >
-        <span className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">
-          {game.name}
-        </span>
-        {hasAchievements ? (
-          <span className="font-display text-xs tabular-nums text-foreground">{pct}%</span>
-        ) : (
-          <span className="text-xs text-muted-foreground">No achievements</span>
-        )}
-      </div>
-
-      {hasAchievements && (
-        <div
-          className="absolute inset-x-0 bottom-0 h-1.25"
-          style={{ background: 'rgba(10,9,8,0.6)' }}
-        >
-          <div className="h-full bg-brand-green" style={{ width: `${pct}%` }} />
-        </div>
-      )}
-
-      <div
-        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.75 px-3.5 pb-11 pt-3.5 opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100"
-        style={{ background: 'rgba(13,12,10,0.55)' }}
-      >
-        {hasAchievements ? (
-          <CompletionRing pct={pct} />
-        ) : (
-          <div className="text-center text-sm text-muted-foreground">
-            No achievements
-            <br />
-            tracked yet
-          </div>
-        )}
-        <div className="flex gap-3 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="size-3" />
-            {hours(game.playtimeMinutes)}
+    <div
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen()
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      className="group relative aspect-2/3 cursor-pointer overflow-hidden rounded-xl bg-card shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.75 hover:shadow-[0_9px_24px_rgba(0,0,0,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="group relative aspect-2/3 overflow-hidden rounded-xl bg-card shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.75 hover:shadow-[0_9px_24px_rgba(0,0,0,0.42)]">
+        <div className="absolute inset-0 grid place-items-center" style={{ background: gradient }}>
+          <span className="font-display text-5xl text-[rgba(20,18,16,0.55)]">
+            {game.name.charAt(0).toUpperCase()}
           </span>
-          {hasAchievements && (
-            <span className="inline-flex items-center gap-1">
-              <Trophy className="size-3" />
-              {game.achievementsUnlocked}/{game.achievementsTotal}
-            </span>
+        </div>
+
+        {!coverFailed && (
+          <img
+            src={coverUrl}
+            alt=""
+            onError={() => setCoverFailed(true)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+
+        <div
+          className="absolute inset-x-0 bottom-0 flex flex-col gap-0.75 px-3 pb-3.25 pt-7 text-left"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(14,13,11,0.94) 26%, rgba(14,13,11,0.5) 60%, transparent)'
+          }}
+        >
+          <span className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">
+            {game.name}
+          </span>
+          {hasAchievements ? (
+            <span className="font-display text-xs tabular-nums text-foreground">{pct}%</span>
+          ) : (
+            <span className="text-xs text-muted-foreground">No achievements</span>
           )}
         </div>
-        <span className="absolute inset-x-0 bottom-0 line-clamp-2 px-3 pb-3 text-left text-sm font-semibold leading-tight text-foreground">
-          {game.name}
-        </span>
+
+        {hasAchievements && (
+          <div
+            className="absolute inset-x-0 bottom-0 h-1.25"
+            style={{ background: 'rgba(10,9,8,0.6)' }}
+          >
+            <div className="h-full bg-brand-green" style={{ width: `${pct}%` }} />
+          </div>
+        )}
+
+        <div
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.75 px-3.5 pb-11 pt-3.5 opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100"
+          style={{ background: 'rgba(13,12,10,0.55)' }}
+        >
+          {hasAchievements ? (
+            <CompletionRing pct={pct} />
+          ) : (
+            <div className="text-center text-sm text-muted-foreground">
+              No achievements
+              <br />
+              tracked yet
+            </div>
+          )}
+          <div className="flex gap-3 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <Clock className="size-3" />
+              {hours(game.playtimeMinutes)}
+            </span>
+            {hasAchievements && (
+              <span className="inline-flex items-center gap-1">
+                <Trophy className="size-3" />
+                {game.achievementsUnlocked}/{game.achievementsTotal}
+              </span>
+            )}
+          </div>
+          <span className="absolute inset-x-0 bottom-0 line-clamp-2 px-3 pb-3 text-left text-sm font-semibold leading-tight text-foreground">
+            {game.name}
+          </span>
+        </div>
       </div>
     </div>
   )

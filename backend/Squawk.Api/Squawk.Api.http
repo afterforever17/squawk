@@ -15,3 +15,14 @@ Content-Type: application/json
 ### Me — paste the token string from the login response
 GET {{host}}/api/auth/me
 Authorization: Bearer TOKEN_HERE
+
+### 7. Global achievement percentages (rarity) — keyless
+GET https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=1293830&format=json
+
+### Game drill-in — header + achievement list with rarity + tags
+GET {{host}}/api/library/1293830
+Authorization: Bearer {{token}}
+
+### Library-wide — my unlocked achievements, each carrying its game
+GET {{host}}/api/achievements
+Authorization: Bearer {{token}}

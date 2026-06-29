@@ -110,11 +110,13 @@ namespace Squawk.Infrastructure.Import
                         Description = pa.Description,
                         IconUrl = pa.IconUrl,
                         IconGrayUrl = pa.IconGrayUrl,
-                        isHidden = pa.IsHidden,
+                        IsHidden = pa.IsHidden,
                     };
                     _db.Achievements.Add(achievement);
                     existingAchievements[pa.ApiName] = achievement;
                 }
+
+                achievement.GlobalUnlockPercent = pa.GlobalUnlockPercent;
 
                 if (!existingImported.TryGetValue(pa.ApiName, out var imported))
                 {

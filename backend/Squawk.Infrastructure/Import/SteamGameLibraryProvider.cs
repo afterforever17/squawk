@@ -37,6 +37,8 @@ namespace Squawk.Infrastructure.Import
                     var schema = await _steam.GetSchemaForGameAsync(appId, ct);
                     var unlocks = await _steam.GetPlayerAchievementsAsync(externalId, appId, ct);
                     var unlockByApiName = unlocks.ToDictionary(u => u.ApiName);
+                    var rarity = await _steam.GetGlobalAchievementPercentagesForGameAsync(appId, ct);
+                    var rarityByApiName = rarity.ToDictionary(r => r.ApiName);
 
                     var achievements = new List<ProviderAchievement>();
                     foreach (var def in schema.Achievements)
@@ -51,7 +53,8 @@ namespace Squawk.Infrastructure.Import
                             IconGrayUrl = def.IconGrayUrl,
                             IsHidden = def.IsHidden,
                             IsUnlocked = unlock?.Achieved ?? false,
-                            UnlockedAt = unlock?.UnlockedAt
+                            UnlockedAt = unlock?.UnlockedAt,
+                            GlobalUnlockPercent = rarityByApiName.TryGetValue(def.ApiName, out var rp) ? rp.Percent : null
                         });
                     }
 

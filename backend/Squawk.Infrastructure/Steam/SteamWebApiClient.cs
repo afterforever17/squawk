@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 
 namespace Squawk.Infrastructure.Steam
 {
@@ -159,6 +160,50 @@ namespace Squawk.Infrastructure.Steam
                         Achieved = achieved,
                         UnlockedAt = unlockedAt
                     });
+                }
+
+                return list;
+            }
+            catch
+            {
+                return [];
+            }
+        }
+
+        public async Task<IReadOnlyList<SteamGlobalAchievementPercent>> GetGlobalAchievementPercentagesForGameAsync(int appId, CancellationToken ct = default)
+        {
+            try
+            {
+                var url = $"https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/" +
+                      $"?gameid={appId}&format=json";
+
+                using var response = await _http.GetAsync(url, ct);
+                if (!response.IsSuccessStatusCode)
+                    return [];
+
+                await using var stream = await response.Content.ReadAsStreamAsync(ct);
+                using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+                if (!doc.RootElement.TryGetProperty("achievementpercentages", out var wrapper) ||
+                !wrapper.TryGetProperty("achievements", out var achievements))
+                    return [];
+
+                var list = new List<SteamGlobalAchievementPercent>();
+                foreach (var a in achievements.EnumerateArray())
+                {
+                    var name = a.TryGetProperty("name", out var n) ? n.GetString() : null;
+                    if (string.IsNullOrEmpty(name)) continue;
+
+                    double percent = 0;
+                    if (a.TryGetProperty("percent", out var p))
+                    {
+                        if (p.ValueKind == JsonValueKind.Number)
+                            percent = p.GetDouble();
+                        else if (p.ValueKind == JsonValueKind.String &&
+                                 double.TryParse(p.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+                            percent = parsed;
+                    }
+                    list.Add(new SteamGlobalAchievementPercent { ApiName = name, Percent = percent });
                 }
 
                 return list;

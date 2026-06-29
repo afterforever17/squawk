@@ -14,5 +14,6 @@ namespace Squawk.Infrastructure.Import
         public bool IsHidden { get; set; }
         public bool IsUnlocked { get; set; }
         public DateTimeOffset? UnlockedAt { get; set; }
+        public double? GlobalUnlockPercent {  get; set; }
     }
 }
