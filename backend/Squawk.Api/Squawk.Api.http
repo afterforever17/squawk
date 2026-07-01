@@ -10,7 +10,7 @@ Content-Type: application/json
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "pipa@squawk.dev", "password": "12345678" }
+{ "email": "pipa@squawk.dev", "password": "{pass}"}
 
 ### Me — paste the token string from the login response
 GET {{host}}/api/auth/me
@@ -19,10 +19,35 @@ Authorization: Bearer TOKEN_HERE
 ### 7. Global achievement percentages (rarity) — keyless
 GET https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=1293830&format=json
 
+### Game library
+GET {{host}}/api/library
+Authorization: Bearer {{token}}
+
+
 ### Game drill-in — header + achievement list with rarity + tags
 GET {{host}}/api/library/1293830
 Authorization: Bearer {{token}}
 
+
 ### Library-wide — my unlocked achievements, each carrying its game
 GET {{host}}/api/achievements
 Authorization: Bearer {{token}}
+
+### Personalization — read the current filter state
+GET {{host}}/api/personalization
+Authorization: Bearer {{token}}
+
+### Personalization — save a playstyle (the Realist set)
+PUT {{host}}/api/personalization
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "filterPresetName": "Realist", "ignoredTags": ["unobtainable", "online", "coop", "grindy", "tryhard"] }
+
+
+### Personalization — save a playstyle (nothing)
+PUT {{host}}/api/personalization
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "filterPresetName": null, "ignoredTags": [] }

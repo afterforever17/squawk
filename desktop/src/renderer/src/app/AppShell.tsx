@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { SocialBubble } from './SocialBubble'
+import { PersonalizationGate } from '@/personalization/PersonalizationGate'
 
 export function AppShell() {
   return (
@@ -13,6 +14,7 @@ export function AppShell() {
           <Outlet />
         </section>
       </main>
+      <PersonalizationGate />
       <SocialBubble />
     </div>
   )

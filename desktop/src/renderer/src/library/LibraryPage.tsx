@@ -1,6 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Search, ArrowUpDown, ChevronDown, Clock, Trophy, LibraryBig, Download } from 'lucide-react'
+import {
+  Search,
+  ArrowUpDown,
+  ChevronDown,
+  Clock,
+  Trophy,
+  LibraryBig,
+  Download,
+  Funnel,
+  X,
+  Tag
+} from 'lucide-react'
 import { SiSteam } from 'react-icons/si'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -9,6 +20,9 @@ import { useSteamConnection } from '@/steam/useSteamConnection'
 import { useLibrary } from './useLibrary'
 import type { LibraryGame } from './types'
 import { CompletionRing } from '@/components/CompletionRing'
+import { FilteredRawToggle } from '@/personalization/FilteredRawToggle'
+import { usePersonalization } from '@/personalization/usePersonalization'
+import type { FilterMode } from '@/personalization/types'
 
 const coverGradients = [
   'linear-gradient(150deg,#5fb56e,#28532f)',
@@ -30,15 +44,23 @@ const sortOptions: { value: SortMode; label: string }[] = [
   { value: 'play', label: 'Playtime' }
 ]
 
-function pctOf(game: LibraryGame): number {
-  return game.achievementsTotal > 0 ? game.achievementsUnlocked / game.achievementsTotal : -1
+function pctOf(game: LibraryGame, filterMode: FilterMode): number {
+  const total = filterMode === 'filtered' ? game.filteredTotal : game.achievementsTotal
+  const unlocked = filterMode === 'filtered' ? game.filteredUnlocked : game.achievementsUnlocked
+  return total > 0 ? unlocked / total : -1
 }
 
-function compareGames(a: LibraryGame, b: LibraryGame, mode: SortMode): number {
-  if (mode === 'pct-desc') return pctOf(b) - pctOf(a) || a.name.localeCompare(b.name)
+function compareGames(
+  a: LibraryGame,
+  b: LibraryGame,
+  mode: SortMode,
+  filterMode: FilterMode
+): number {
+  if (mode === 'pct-desc')
+    return pctOf(b, filterMode) - pctOf(a, filterMode) || a.name.localeCompare(b.name)
   if (mode === 'pct-asc') {
-    const pa = pctOf(a)
-    const pb = pctOf(b)
+    const pa = pctOf(a, filterMode)
+    const pb = pctOf(b, filterMode)
     if (pa < 0 && pb < 0) return a.name.localeCompare(b.name)
     if (pa < 0) return 1
     if (pb < 0) return -1
@@ -49,14 +71,53 @@ function compareGames(a: LibraryGame, b: LibraryGame, mode: SortMode): number {
   return b.playtimeMinutes - a.playtimeMinutes
 }
 
+function PersonalizeBanner({
+  onTakeQuiz,
+  onDismiss
+}: {
+  onTakeQuiz: () => void
+  onDismiss: () => void
+}) {
+  return (
+    <div className="mb-4.5 flex items-center gap-3.5 rounded-xl border border-brand-yellow/30 bg-brand-yellow/10 px-4 py-3.5">
+      <div className="grid size-9.5 flex-none place-items-center rounded-lg bg-brand-yellow/15 text-brand-yellow">
+        <Funnel className="size-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-semibold text-foreground">You're seeing raw completion</div>
+        <div className="mt-0.5 text-sm leading-snug text-muted-foreground">
+          Take the quick quiz to count only the achievements that matter to you.
+        </div>
+      </div>
+      <Button
+        size="brand"
+        onClick={onTakeQuiz}
+        className="flex-none bg-brand-yellow text-primary-foreground hover:bg-brand-yellow/90"
+      >
+        Take the quiz
+      </Button>
+      <button
+        onClick={onDismiss}
+        aria-label="Dismiss"
+        className="grid size-8 flex-none place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-brand-yellow/15 hover:text-foreground"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
+  )
+}
+
 export function LibraryPage() {
   const navigate = useNavigate()
   const { data: connection, isLoading: connectionLoading } = useSteamConnection()
   const { data: games, isLoading: libraryLoading } = useLibrary()
+  const { data: personalization } = usePersonalization()
 
   const [filter, setFilter] = useState('')
   const [sortMode, setSortMode] = useState<SortMode>('pct-desc')
   const [sortOpen, setSortOpen] = useState(false)
+  const [mode, setMode] = useState<FilterMode>('filtered')
+  const [bannerDismissed, setBannerDismissed] = useState(false)
 
   if (connectionLoading) return <LibrarySkeleton />
   if (!connection?.connected) return <NotConnectedState onConnect={() => navigate('/link-steam')} />
@@ -65,14 +126,21 @@ export function LibraryPage() {
   const all = games ?? []
   if (all.length === 0) return <EmptyLibraryState onImport={() => navigate('/import')} />
 
+  const personalized = personalization?.questionnaireCompleted ?? false
+  const effectiveMode: FilterMode = personalized ? mode : 'raw'
+
   const query = filter.trim().toLowerCase()
   const visible = all
     .filter((game) => game.name.toLowerCase().includes(query))
-    .sort((a, b) => compareGames(a, b, sortMode))
+    .sort((a, b) => compareGames(a, b, sortMode, effectiveMode))
 
-  const countLabel = query
+  const baseCount = query
     ? `${visible.length} of ${all.length} games`
     : `${all.length} ${all.length === 1 ? 'game' : 'games'}`
+  const countLabel =
+    personalized && personalization?.filterPresetName
+      ? `${baseCount} · ${personalization.filterPresetName} playstyle`
+      : baseCount
   const activeLabel = sortOptions.find((option) => option.value === sortMode)!.label
 
   return (
@@ -94,6 +162,8 @@ export function LibraryPage() {
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
+
+          {personalized && <FilteredRawToggle mode={mode} onChange={setMode} />}
 
           <Popover open={sortOpen} onOpenChange={setSortOpen}>
             <PopoverTrigger className="flex h-10 items-center gap-2.25 rounded-xl border border-border bg-card pl-3.5 pr-3 text-sm font-medium transition-colors hover:bg-accent">
@@ -123,6 +193,13 @@ export function LibraryPage() {
         </div>
       </div>
 
+      {!personalized && !bannerDismissed && (
+        <PersonalizeBanner
+          onTakeQuiz={() => navigate('/personalize')}
+          onDismiss={() => setBannerDismissed(true)}
+        />
+      )}
+
       <div className="grid grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-4">
         {visible.length === 0 ? (
           <div className="col-span-full py-13 text-center text-sm text-muted-foreground">
@@ -133,6 +210,8 @@ export function LibraryPage() {
             <GameCard
               key={game.appId}
               game={game}
+              mode={effectiveMode}
+              showCuratedPip={personalized}
               onOpen={() => navigate(`/library/${game.appId}`)}
             />
           ))
@@ -142,14 +221,24 @@ export function LibraryPage() {
   )
 }
 
-function GameCard({ game, onOpen }: { game: LibraryGame; onOpen: () => void }) {
+function GameCard({
+  game,
+  mode,
+  showCuratedPip,
+  onOpen
+}: {
+  game: LibraryGame
+  mode: FilterMode
+  showCuratedPip: boolean
+  onOpen: () => void
+}) {
   const [coverFailed, setCoverFailed] = useState(false)
   const gradient = coverGradients[game.appId % coverGradients.length]
   const coverUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appId}/library_600x900.jpg`
   const hasAchievements = game.achievementsTotal > 0
-  const pct = hasAchievements
-    ? Math.round((game.achievementsUnlocked / game.achievementsTotal) * 100)
-    : 0
+  const unlocked = mode === 'filtered' ? game.filteredUnlocked : game.achievementsUnlocked
+  const total = mode === 'filtered' ? game.filteredTotal : game.achievementsTotal
+  const pct = hasAchievements && total > 0 ? Math.round((unlocked / total) * 100) : 0
 
   return (
     <div
@@ -162,79 +251,87 @@ function GameCard({ game, onOpen }: { game: LibraryGame; onOpen: () => void }) {
       }}
       role="button"
       tabIndex={0}
-      className="group relative aspect-2/3 cursor-pointer overflow-hidden rounded-xl bg-card shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.75 hover:shadow-[0_9px_24px_rgba(0,0,0,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative aspect-2/3 cursor-pointer overflow-hidden rounded-xl bg-card shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.75 hover:shadow-[0_9px_24px_rgba(0,0,0,0.42)]"
     >
-      <div className="group relative aspect-2/3 overflow-hidden rounded-xl bg-card shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.75 hover:shadow-[0_9px_24px_rgba(0,0,0,0.42)]">
-        <div className="absolute inset-0 grid place-items-center" style={{ background: gradient }}>
-          <span className="font-display text-5xl text-[rgba(20,18,16,0.55)]">
-            {game.name.charAt(0).toUpperCase()}
-          </span>
-        </div>
+      <div className="absolute inset-0 grid place-items-center" style={{ background: gradient }}>
+        <span className="font-display text-5xl text-[rgba(20,18,16,0.55)]">
+          {game.name.charAt(0).toUpperCase()}
+        </span>
+      </div>
 
-        {!coverFailed && (
-          <img
-            src={coverUrl}
-            alt=""
-            onError={() => setCoverFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
+      {!coverFailed && (
+        <img
+          src={coverUrl}
+          alt=""
+          onError={() => setCoverFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
 
+      {showCuratedPip && game.isCurated && (
         <div
-          className="absolute inset-x-0 bottom-0 flex flex-col gap-0.75 px-3 pb-3.25 pt-7 text-left"
-          style={{
-            background:
-              'linear-gradient(to top, rgba(14,13,11,0.94) 26%, rgba(14,13,11,0.5) 60%, transparent)'
-          }}
+          title="Tag-aware (curated)"
+          className="absolute right-2 top-2 grid size-6 place-items-center rounded-lg text-foreground"
+          style={{ background: 'rgba(20,18,16,0.5)' }}
         >
-          <span className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">
-            {game.name}
-          </span>
-          {hasAchievements ? (
-            <span className="font-display text-xs tabular-nums text-foreground">{pct}%</span>
-          ) : (
-            <span className="text-xs text-muted-foreground">No achievements</span>
-          )}
+          <Tag className="size-3.5" />
         </div>
+      )}
 
-        {hasAchievements && (
-          <div
-            className="absolute inset-x-0 bottom-0 h-1.25"
-            style={{ background: 'rgba(10,9,8,0.6)' }}
-          >
-            <div className="h-full bg-brand-green" style={{ width: `${pct}%` }} />
+      <div
+        className="absolute inset-x-0 bottom-0 flex flex-col gap-0.75 px-3 pb-3.25 pt-7 text-left"
+        style={{
+          background:
+            'linear-gradient(to top, rgba(14,13,11,0.94) 26%, rgba(14,13,11,0.5) 60%, transparent)'
+        }}
+      >
+        <span className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">
+          {game.name}
+        </span>
+        {hasAchievements ? (
+          <span className="font-display text-xs tabular-nums text-foreground">{pct}%</span>
+        ) : (
+          <span className="text-xs text-muted-foreground">No achievements</span>
+        )}
+      </div>
+
+      {hasAchievements && (
+        <div
+          className="absolute inset-x-0 bottom-0 h-1.25"
+          style={{ background: 'rgba(10,9,8,0.6)' }}
+        >
+          <div className="h-full bg-brand-green" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+
+      <div
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.75 px-3.5 pb-11 pt-3.5 opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100"
+        style={{ background: 'rgba(13,12,10,0.55)' }}
+      >
+        {hasAchievements ? (
+          <CompletionRing pct={pct} />
+        ) : (
+          <div className="text-center text-sm text-muted-foreground">
+            No achievements
+            <br />
+            tracked yet
           </div>
         )}
-
-        <div
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.75 px-3.5 pb-11 pt-3.5 opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100"
-          style={{ background: 'rgba(13,12,10,0.55)' }}
-        >
-          {hasAchievements ? (
-            <CompletionRing pct={pct} />
-          ) : (
-            <div className="text-center text-sm text-muted-foreground">
-              No achievements
-              <br />
-              tracked yet
-            </div>
-          )}
-          <div className="flex gap-3 text-xs text-muted-foreground">
+        <div className="flex gap-3 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <Clock className="size-3" />
+            {hours(game.playtimeMinutes)}
+          </span>
+          {hasAchievements && (
             <span className="inline-flex items-center gap-1">
-              <Clock className="size-3" />
-              {hours(game.playtimeMinutes)}
+              <Trophy className="size-3" />
+              {unlocked}/{total}
             </span>
-            {hasAchievements && (
-              <span className="inline-flex items-center gap-1">
-                <Trophy className="size-3" />
-                {game.achievementsUnlocked}/{game.achievementsTotal}
-              </span>
-            )}
-          </div>
-          <span className="absolute inset-x-0 bottom-0 line-clamp-2 px-3 pb-3 text-left text-sm font-semibold leading-tight text-foreground">
-            {game.name}
-          </span>
+          )}
         </div>
+        <span className="absolute inset-x-0 bottom-0 line-clamp-2 px-3 pb-3 text-left text-sm font-semibold leading-tight text-foreground">
+          {game.name}
+        </span>
       </div>
     </div>
   )

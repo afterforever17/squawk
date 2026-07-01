@@ -1,12 +1,19 @@
-import { Settings, Gamepad2 } from 'lucide-react'
+import { Settings, Gamepad2, Funnel } from 'lucide-react'
 import { SiSteam } from 'react-icons/si'
+import { useNavigate } from 'react-router'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 import { BrandBand } from '@/components/brand/BrandBand'
 import { useSteamConnection } from '@/steam/useSteamConnection'
 import { useDisconnectSteam } from '@/steam/useDisconnectSteam'
+import { usePersonalization } from '@/personalization/usePersonalization'
+
 export function SettingsDialog() {
+  const navigate = useNavigate()
   const { data: connection } = useSteamConnection()
   const { disconnect, isDisconnecting } = useDisconnectSteam()
+  const { data: personalization } = usePersonalization()
+
   return (
     <Dialog>
       <DialogTrigger className="flex w-full items-center gap-3 rounded-lg px-3 py-2.25 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
@@ -21,9 +28,10 @@ export function SettingsDialog() {
         <DialogTitle className="sr-only">Settings</DialogTitle>
         <div className="flex-1 overflow-auto p-7">
           <h2 className="font-display text-2xl tracking-[0.3px]">Connections</h2>
-          <p className="mt-2 text-sm leading-[1.55] text-muted-foreground">
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Linked accounts Squawk imports from.
           </p>
+
           <div className="mt-5 flex flex-col gap-3">
             <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
               <div className="grid size-10 flex-none place-items-center rounded-lg border border-[#33506f] bg-[#1b2838] text-[#cfe0f0]">
@@ -45,12 +53,13 @@ export function SettingsDialog() {
                 <button
                   onClick={() => disconnect()}
                   disabled={isDisconnecting}
-                  className="inline-flex h-9 flex-none items-center justify-center rounded-lg border border-[#5a342e] px-3.5 text-sm font-semibold text-destructive transition-colors hover:bg-[rgba(224,84,66,0.12)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-9 flex-none items-center justify-center rounded-lg border border-destructive/35 px-3.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isDisconnecting ? 'Disconnecting…' : 'Disconnect'}
                 </button>
               )}
             </div>
+
             <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 opacity-60">
               <div className="grid size-10 flex-none place-items-center rounded-lg bg-secondary text-muted-foreground">
                 <Gamepad2 className="size-5" />
@@ -60,6 +69,32 @@ export function SettingsDialog() {
                 <div className="text-sm text-muted-foreground">Coming soon</div>
               </div>
             </div>
+          </div>
+
+          <h2 className="mt-8 font-display text-2xl tracking-[0.3px]">Personalization</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            What counts toward your completion.
+          </p>
+
+          <div className="mt-5 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+            <div className="grid size-10 flex-none place-items-center rounded-lg bg-brand-green/10 text-brand-green">
+              <Funnel className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-base font-semibold">Playstyle</div>
+              <div className="text-sm text-muted-foreground">
+                {personalization?.questionnaireCompleted
+                  ? `${personalization.filterPresetName ?? 'Custom'} playstyle`
+                  : 'Not set. Raw completion is shown.'}
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              className="flex-none"
+              onClick={() => navigate('/personalize', { state: { edit: true } })}
+            >
+              {personalization?.questionnaireCompleted ? 'Edit playstyle' : 'Take the quiz'}
+            </Button>
           </div>
         </div>
       </DialogContent>

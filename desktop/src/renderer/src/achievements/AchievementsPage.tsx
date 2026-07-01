@@ -2,6 +2,9 @@ import { Trophy } from 'lucide-react'
 import { TitleRule } from '@/components/brand/TitleRule'
 import { AchievementList, type AchSortMode } from './AchievementList'
 import { useAllAchievements } from './useAllAchievements'
+import { usePersonalization } from '@/personalization/usePersonalization'
+import type { FilterMode } from '@/personalization/types'
+import { useState } from 'react'
 
 const LIBRARY_WIDE_SORT_MODES: AchSortMode[] = ['rare-desc', 'rare-asc', 'recent', 'name', 'game']
 
@@ -30,12 +33,15 @@ function EmptyAchievements() {
 
 export function AchievementsPage() {
   const { data: achievements, isLoading } = useAllAchievements()
+  const { data: personalization } = usePersonalization()
+  const [mode, setMode] = useState<FilterMode>('filtered')
 
   if (isLoading) return <AchievementsSkeleton />
 
   const all = achievements ?? []
   if (all.length === 0) return <EmptyAchievements />
 
+  const personalized = personalization?.questionnaireCompleted ?? false
   const gameCount = new Set(all.map((a) => a.gameName)).size
   const countLabel = `${all.length} unlocked across ${gameCount} ${gameCount === 1 ? 'game' : 'games'}`
 
@@ -47,16 +53,14 @@ export function AchievementsPage() {
         <div className="mt-2 text-sm text-muted-foreground">{countLabel}</div>
       </div>
 
-      <div className="mb-3.5">
-        <span className="font-display text-base tracking-[0.4px]">Your rarest unlocks</span>
-      </div>
-
       <AchievementList
         achievements={all}
         sortModes={LIBRARY_WIDE_SORT_MODES}
         defaultSort="rare-desc"
         showGame
         filterPlaceholder="Filter achievements"
+        filterToggle={personalized ? { mode, onChange: setMode } : undefined}
+        label="Your rarest unlocks"
       />
     </div>
   )

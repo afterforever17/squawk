@@ -13,6 +13,8 @@
         public DateTimeOffset? UnlockedAt { get; set; }
         public List<string> Tags { get; set; } = new();
 
+        public bool Counted{  get; set; }
+
         public string? GameName { get; set; }
         public int? AppId { get; set; }
     }

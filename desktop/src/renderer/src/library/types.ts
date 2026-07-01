@@ -5,4 +5,7 @@ export interface LibraryGame {
   importedAt: string
   achievementsTotal: number
   achievementsUnlocked: number
+  filteredUnlocked: number
+  filteredTotal: number
+  isCurated: boolean
 }

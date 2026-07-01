@@ -7,11 +7,13 @@ import { ImportPage } from '@renderer/import/ImportPage'
 import { LibraryPage } from '@renderer/library/LibraryPage'
 import { AchievementsPage } from '@/achievements/AchievementsPage'
 import { GameAchievementsPage } from '@/achievements/GameAchievementsPage'
+import { PersonalizationFlow } from '@renderer/personalization/PersonalizationFlow'
 
 export function AppRouter() {
   return (
     <HashRouter>
       <Routes>
+        <Route path="personalize" element={<PersonalizationFlow />} />
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
           <Route path="link-steam" element={<LinkSteamPage />} />

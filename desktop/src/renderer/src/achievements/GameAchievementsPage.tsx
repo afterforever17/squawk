@@ -1,10 +1,12 @@
 import { useNavigate, useParams } from 'react-router'
 import { useState } from 'react'
-import { ChevronLeft, Trophy, ShieldCheck } from 'lucide-react'
+import { ChevronLeft, Trophy, ShieldCheck, TrophyIcon, Funnel, Info } from 'lucide-react'
 import { BrandBand } from '@/components/brand/BrandBand'
 import { CompletionRing } from '@/components/CompletionRing'
 import { AchievementList, type AchSortMode } from './AchievementList'
 import { useGameAchievements } from './useGameAchievements'
+import { usePersonalization } from '@/personalization/usePersonalization'
+import type { FilterMode } from '@/personalization/types'
 import type { GameAchievements } from './types'
 
 const coverGradients = [
@@ -62,15 +64,29 @@ function DetailCover({ appId, name }: { appId: number; name: string }) {
   )
 }
 
-function DetailHeader({ game }: { game: GameAchievements }) {
+function DetailHeader({
+  game,
+  mode,
+  showMode
+}: {
+  game: GameAchievements
+  mode: FilterMode
+  showMode: boolean
+}) {
   const hasAchievements = game.achievementsTotal > 0
-  const pct = hasAchievements
-    ? Math.round((game.achievementsUnlocked / game.achievementsTotal) * 100)
-    : 0
+  const counted = game.achievements.filter((a) => a.counted)
+  const unlocked =
+    mode === 'filtered' ? counted.filter((a) => a.isUnlocked).length : game.achievementsUnlocked
+  const total = mode === 'filtered' ? counted.length : game.achievementsTotal
+  const pct = total > 0 ? Math.round((unlocked / total) * 100) : 0
 
   return (
     <div className="relative flex items-center gap-5.5 overflow-hidden rounded-2xl border border-border bg-card p-5.5">
-      <BrandBand className="absolute inset-x-0 top-0" />
+      <div className="absolute inset-x-0 top-0 flex h-0.75">
+        <span className="flex-1 bg-brand-red" />
+        <span className="flex-1 bg-brand-yellow" />
+        <span className="flex-1 bg-brand-green" />
+      </div>
 
       <DetailCover appId={game.appId} name={game.name} />
 
@@ -93,14 +109,9 @@ function DetailHeader({ game }: { game: GameAchievements }) {
             <>
               <span className="size-0.75 flex-none rounded-full bg-muted-foreground opacity-60" />
               <span>
-                <b className="font-semibold tabular-nums text-foreground">
-                  {game.achievementsUnlocked}
-                </b>{' '}
-                of{' '}
-                <b className="font-semibold tabular-nums text-foreground">
-                  {game.achievementsTotal}
-                </b>{' '}
-                unlocked
+                <b className="font-semibold tabular-nums text-foreground">{unlocked}</b> of{' '}
+                <b className="font-semibold tabular-nums text-foreground">{total}</b>{' '}
+                {mode === 'filtered' ? 'counted' : 'unlocked'}
               </span>
             </>
           )}
@@ -110,13 +121,20 @@ function DetailHeader({ game }: { game: GameAchievements }) {
       {hasAchievements ? (
         <div className="flex flex-none flex-col items-center gap-2.25">
           <CompletionRing pct={pct} className="size-27" labelClassName="text-2xl" />
+          {showMode && (
+            <span
+              className={`font-display text-[9px] tracking-[1.5px] ${mode === 'filtered' ? 'text-brand-green' : 'text-muted-foreground'}`}
+            >
+              {mode === 'filtered' ? 'FILTERED' : 'RAW'}
+            </span>
+          )}
           <span className="text-sm tabular-nums text-muted-foreground">
-            {game.achievementsUnlocked} / {game.achievementsTotal}
+            {unlocked} / {total}
           </span>
         </div>
       ) : (
         <div className="grid size-27 flex-none place-items-center rounded-full border-2 border-dashed border-border text-muted-foreground">
-          <Trophy strokeWidth={1.6} className="size-9" />
+          <TrophyIcon strokeWidth={1.6} className="size-9" />
         </div>
       )}
     </div>
@@ -150,6 +168,8 @@ export function GameAchievementsPage() {
   const params = useParams()
   const appId = Number(params.appId)
   const { data: game, isLoading, isError } = useGameAchievements(appId)
+  const { data: personalization } = usePersonalization()
+  const [mode, setMode] = useState<FilterMode>('filtered')
 
   const goBack = () => navigate('/library')
 
@@ -165,24 +185,54 @@ export function GameAchievementsPage() {
     )
   }
 
+  const personalized = personalization?.questionnaireCompleted ?? false
+  const effectiveMode: FilterMode = personalized ? mode : 'raw'
+  const hiddenCount = game.achievementsTotal - game.achievements.filter((a) => a.counted).length
+  const playstyleLabel = personalization?.filterPresetName ?? 'custom'
+
+  const filterNote =
+    personalized && (effectiveMode === 'raw' || hiddenCount > 0) ? (
+      <div className="mb-3.5 flex items-center gap-1.75 text-xs text-muted-foreground">
+        {effectiveMode === 'filtered' ? (
+          <>
+            <Funnel className="size-3.5 flex-none text-brand-green" />
+            <span>
+              <b className="font-semibold text-foreground">
+                {hiddenCount} {hiddenCount === 1 ? 'achievement' : 'achievements'} hidden
+              </b>{' '}
+              by your {playstyleLabel} playstyle. They don't count for or against you.
+            </span>
+          </>
+        ) : (
+          <>
+            <Info className="size-3.5 flex-none" />
+            <span>
+              Showing your raw count: all {game.achievementsTotal} achievements, including ones you
+              can't earn.
+            </span>
+          </>
+        )}
+      </div>
+    ) : undefined
+
   return (
     <div className="mx-auto max-w-270 px-8 pt-6 pb-10">
       <BackToLibrary onBack={goBack} />
-      <DetailHeader game={game} />
+      <DetailHeader game={game} mode={effectiveMode} showMode={personalized} />
 
       {game.achievementsTotal === 0 ? (
         <NoAchievements />
       ) : (
         <div className="mt-6.5">
-          <div className="mb-3.5">
-            <span className="font-display text-base tracking-[0.4px]">Achievements</span>
-          </div>
           <AchievementList
             achievements={game.achievements}
             sortModes={GAME_SORT_MODES}
             defaultSort="unlocked"
             showGame={false}
             filterPlaceholder="Filter achievements"
+            filterToggle={personalized ? { mode, onChange: setMode } : undefined}
+            label="Achievements"
+            note={filterNote}
           />
         </div>
       )}

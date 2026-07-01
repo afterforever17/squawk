@@ -28,6 +28,8 @@ namespace Squawk.Api.Controllers
         public async Task<ActionResult<IReadOnlyList<LibraryGameDto>>> GetLibrary()
         {
             var userId = CurrentUserId;
+            var profile = await _db.GamerProfiles.FirstAsync(p => p.UserId == userId);
+            var ignored = PersonalizationFilter.ParseIgnored(profile.IgnoredTagsJson);
 
             var rows = await _db.ImportedGames
                 .Where(ig => ig.ExternalAccountLink.UserId == userId && ig.GameId != null)
@@ -39,7 +41,13 @@ namespace Squawk.Api.Controllers
                     ig.ImportedAt,
                     AchievementsTotal = ig.Game!.Achievements.Count,
                     AchievementsUnlocked = ig.Game!.Achievements
-                        .Count(a => a.UserAchievements.Any(ua => ua.UserId == userId && ua.IsUnlocked))
+                        .Count(a => a.UserAchievements.Any(ua => ua.UserId == userId && ua.IsUnlocked)),
+                    FilteredTotal = ig.Game!.Achievements
+                        .Count(a => !a.Tags.Any(t => ignored.Contains(t.Label))),
+                    FilteredUnlocked = ig.Game!.Achievements
+                        .Count(a => a.UserAchievements.Any(ua => ua.UserId == userId && ua.IsUnlocked)
+                                    && !a.Tags.Any(t => ignored.Contains(t.Label))),
+                    IsCurated = ig.Game!.IsCurated
                 })
                 .ToListAsync();
 
@@ -51,7 +59,10 @@ namespace Squawk.Api.Controllers
                     PlaytimeMinutes = r.PlaytimeForeverMinutes,
                     ImportedAt = r.ImportedAt,
                     AchievementsTotal = r.AchievementsTotal,
-                    AchievementsUnlocked = r.AchievementsUnlocked
+                    AchievementsUnlocked = r.AchievementsUnlocked,
+                    FilteredTotal= r.FilteredTotal,
+                    FilteredUnlocked= r.FilteredUnlocked,
+                    IsCurated= r.IsCurated,
                 })
                 .ToList();
 
@@ -92,6 +103,9 @@ namespace Squawk.Api.Controllers
                 .Select(ua => new { ua.AchievementId, ua.IsUnlocked, ua.UnlockedAt })
                 .ToDictionaryAsync(ua => ua.AchievementId);
 
+            var profile = await _db.GamerProfiles.FirstAsync(p => p.UserId == userId);
+            var ignored = PersonalizationFilter.ParseIgnored(profile.IgnoredTagsJson);
+
             var achievements = catalogue
                 .Select(a =>
                 {
@@ -108,7 +122,8 @@ namespace Squawk.Api.Controllers
                         GlobalUnlockPercent = a.GlobalUnlockPercent,
                         IsUnlocked = unlocked,
                         UnlockedAt = unlocked ? p?.UnlockedAt : null,
-                        Tags = a.Tags
+                        Tags = a.Tags,
+                        Counted = PersonalizationFilter.isCounted(a.Tags, ignored)
                     };
                 })
                 .ToList();

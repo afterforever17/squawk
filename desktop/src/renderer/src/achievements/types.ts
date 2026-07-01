@@ -9,6 +9,7 @@ export interface Achievement {
   isUnlocked: boolean
   unlockedAt: string | null
   tags: string[]
+  counted: boolean
   gameName?: string | null
   appId?: number | null
 }

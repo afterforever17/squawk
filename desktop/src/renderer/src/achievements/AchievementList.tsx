@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { ReactNode, useState } from 'react'
 import { Search, ArrowUpDown, ChevronDown } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { AchievementRow } from './AchievementRow'
+import { FilteredRawToggle } from '@/personalization/FilteredRawToggle'
 import type { Achievement } from './types'
+import type { FilterMode } from '@/personalization/types'
 
 export type AchSortMode =
   | 'unlocked'
@@ -49,13 +51,19 @@ export function AchievementList({
   sortModes,
   defaultSort,
   showGame,
-  filterPlaceholder
+  filterPlaceholder,
+  filterToggle,
+  label,
+  note
 }: {
   achievements: Achievement[]
   sortModes: AchSortMode[]
   defaultSort: AchSortMode
   showGame: boolean
   filterPlaceholder: string
+  filterToggle?: { mode: FilterMode; onChange: (mode: FilterMode) => void }
+  label?: string
+  note?: ReactNode
 }) {
   const [filter, setFilter] = useState('')
   const [sortMode, setSortMode] = useState<AchSortMode>(defaultSort)
@@ -73,6 +81,10 @@ export function AchievementList({
   return (
     <>
       <div className="mb-3.5 flex flex-wrap items-center justify-end gap-2.5">
+        {label && <span className="mr-auto font-display text-base tracking-[0.4px]">{label}</span>}
+        {filterToggle && (
+          <FilteredRawToggle mode={filterToggle.mode} onChange={filterToggle.onChange} />
+        )}
         <div className="flex h-10 w-56 items-center gap-2.25 rounded-xl border border-border bg-card px-3.25 text-muted-foreground focus-within:border-ring">
           <Search className="size-4 flex-none" />
           <input
@@ -110,6 +122,8 @@ export function AchievementList({
         </Popover>
       </div>
 
+      {note}
+
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {visible.length === 0 ? (
           <div className="px-4 py-12 text-center text-sm text-muted-foreground">
@@ -117,7 +131,12 @@ export function AchievementList({
           </div>
         ) : (
           visible.map((a) => (
-            <AchievementRow key={(a.appId ?? '') + a.apiName} achievement={a} showGame={showGame} />
+            <AchievementRow
+              key={(a.appId ?? '') + a.apiName}
+              achievement={a}
+              showGame={showGame}
+              dimmed={filterToggle?.mode === 'filtered' && !a.counted}
+            />
           ))
         )}
       </div>

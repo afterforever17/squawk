@@ -27,6 +27,9 @@ namespace Squawk.Api.Controllers
         {
             var userId = CurrentUserId;
 
+            var profile = await _db.GamerProfiles.FirstAsync(p => p.UserId == userId);
+            var ignored = PersonalizationFilter.ParseIgnored(profile.IgnoredTagsJson);
+
             var rows = await _db.UserAchievements
                 .Where(ua => ua.UserId == userId && ua.IsUnlocked)
                 .Select(ua => new
@@ -58,6 +61,7 @@ namespace Squawk.Api.Controllers
                     IsUnlocked = true,
                     UnlockedAt = r.UnlockedAt,
                     Tags = r.Tags,
+                    Counted = PersonalizationFilter.isCounted(r.Tags, ignored),
                     GameName = r.GameName,
                     AppId = int.Parse(r.ExternalGameId)
                 })

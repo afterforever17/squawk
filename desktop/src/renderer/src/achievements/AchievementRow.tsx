@@ -87,15 +87,19 @@ function AchievementIcon({ achievement }: { achievement: Achievement }) {
 
 export function AchievementRow({
   achievement,
-  showGame
+  showGame,
+  dimmed
 }: {
   achievement: Achievement
   showGame: boolean
+  dimmed: boolean
 }) {
   const rarity = rarityOf(achievement.globalUnlockPercent)
 
   return (
-    <div className="border-t border-border p-4 first:border-t-0 hover:bg-[rgba(255,255,255,0.02)]">
+    <div
+      className={`border-t border-border p-4 transition-opacity first:border-t-0 hover:bg-[rgba(255,255,255,0.02)] ${dimmed ? 'opacity-40 hover:opacity-60' : ''}`}
+    >
       <div className="flex items-start gap-3.75">
         <AchievementIcon achievement={achievement} />
 
@@ -113,13 +117,20 @@ export function AchievementRow({
             >
               {achievement.displayName}
             </span>
-            {rarity && (
-              <span
-                className={`inline-flex flex-none items-center gap-1.25 whitespace-nowrap text-xs font-semibold tabular-nums ${rarity.className}`}
-              >
-                <Gem className="size-2.75 fill-current" />
-                {formatPct(achievement.globalUnlockPercent!)} · {rarity.label}
+            {dimmed ? (
+              <span className="inline-flex h-5.25 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-secondary px-2.25 text-xs font-semibold text-muted-foreground">
+                <EyeOff className="size-3" />
+                Not counted
               </span>
+            ) : (
+              rarity && (
+                <span
+                  className={`inline-flex flex-none items-center gap-1.25 whitespace-nowrap text-xs font-semibold tabular-nums ${rarity.className}`}
+                >
+                  <Gem className="size-2.75 fill-current" />
+                  {formatPct(achievement.globalUnlockPercent!)} · {rarity.label}
+                </span>
+              )
             )}
           </div>
 

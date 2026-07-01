@@ -8,5 +8,10 @@
         public DateTimeOffset ImportedAt { get; set; }
         public int AchievementsTotal { get; set; }
         public int AchievementsUnlocked { get; set; }
+
+        public int FilteredUnlocked { get; set; }
+        public int FilteredTotal { get; set; }
+
+        public bool IsCurated { get; set; }
     }
 }
