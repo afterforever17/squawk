@@ -2,6 +2,7 @@
 using Squawk.Domain.Entities;
 using Squawk.Infrastructure.Badges;
 using Squawk.Infrastructure.Persistence;
+using Squawk.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -26,18 +27,25 @@ namespace Squawk.Infrastructure.Import
             var provider = _providers.Single(p => p.Provider == link.Provider);
             var games = await provider.FetchGamesAsync(link.ExternalId, appIds, ct);
 
+            var results = new List<GameImportResult>();
+
             var totalAchievements = 0;
             var unlockedAchievements = 0;
 
             foreach (var game in games)
             {
-                var (total, unlocked) = await ImportGameAsync(link, game, ct);
-                totalAchievements += total;
-                unlockedAchievements += unlocked;
+                results.Add(await ImportGameAsync(link, game, ct));
             }
 
             link.LastImportedAt = DateTimeOffset.UtcNow;
-            await  _db.SaveChangesAsync();
+            await  _db.SaveChangesAsync(ct);
+
+            var feedEntries = BuildFeedEntries(link.UserId, results);
+            if(feedEntries.Count > 0)
+            {
+                _db.ActivityFeedEntries.AddRange(feedEntries);
+                await _db.SaveChangesAsync(ct);
+            }
 
             var badgesEarned = await _badgeService.AwardAsync(link.UserId, ct);
 
@@ -51,7 +59,7 @@ namespace Squawk.Infrastructure.Import
             };
         }
 
-        private async Task<(int total, int unlocked)> ImportGameAsync(ExternalAccountLink link, ProviderGame providerGame, CancellationToken ct)
+        private async Task<GameImportResult> ImportGameAsync(ExternalAccountLink link, ProviderGame providerGame, CancellationToken ct)
         {
             var game = await _db.Games.FirstOrDefaultAsync(
                 g => g.Provider == link.Provider && g.ExternalGameId == providerGame.ExternalGameId, ct);
@@ -70,6 +78,8 @@ namespace Squawk.Infrastructure.Import
 
             var importedGame = await _db.ImportedGames.FirstOrDefaultAsync(
                 ig => ig.ExternalAccountLinkId == link.Id && ig.ExternalGameId == providerGame.ExternalGameId, ct);
+
+            var isNewGame = importedGame is null;
 
             if (importedGame is null)
             {
@@ -103,6 +113,8 @@ namespace Squawk.Infrastructure.Import
                     .ToDictionaryAsync(ua => ua.AchievementId, ct);
 
             var unlocked = 0;
+            var newUnlocks = 0;
+            string? newUnlockName = null;
 
             foreach (var pa in providerGame.Achievements)
             {
@@ -145,6 +157,8 @@ namespace Squawk.Infrastructure.Import
                 if (achievement.Id != 0)
                     existingUserAchievements.TryGetValue(achievement.Id, out userAchievement);
 
+                var wasUnlocked = userAchievement?.IsUnlocked ?? false;
+
                 if (userAchievement is null)
                 {
                     userAchievement = new UserAchievement
@@ -160,9 +174,75 @@ namespace Squawk.Infrastructure.Import
                 userAchievement.LastSyncedAt = DateTimeOffset.UtcNow;
 
                 if (pa.IsUnlocked) unlocked++;
+
+                if (pa.IsUnlocked && !wasUnlocked)
+                {
+                    newUnlocks++;
+                    newUnlockName = pa.DisplayName;
+                }
             }
 
-            return (providerGame.Achievements.Count, unlocked);
+            return new GameImportResult
+            {
+                Game = game,
+                AchievementsTotal = providerGame.Achievements.Count,
+                AchievementsUnlocked = unlocked,
+                IsNewGame = isNewGame,
+                NewUnlocks = newUnlocks,
+                NewUnlockName = newUnlocks == 1 ? newUnlockName : null,
+            };
+        }
+
+        private static List<ActivityFeedEntry> BuildFeedEntries(int userId, List<GameImportResult> results)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var entries = new List<ActivityFeedEntry>();
+
+            foreach (var result in results)
+            {
+                if (result.IsNewGame)
+                    entries.Add(new ActivityFeedEntry
+                    {
+                        UserId = userId,
+                        Type = ActivityType.GameImported,
+                        Title = $"added {result.Game.Name} to their library",
+                        TargetId = result.Game.Id,
+                        CreatedAt = now
+                    });
+
+                if (result.NewUnlocks == 1 && result.NewUnlockName is not null)
+                    entries.Add(new ActivityFeedEntry
+                    {
+                        UserId = userId,
+                        Type = ActivityType.AchievementUnlocked,
+                        Title = $"unlocked {result.NewUnlockName} in {result.Game.Name}",
+                        TargetId = result.Game.Id,
+                        CreatedAt = now
+                    });
+                else if (result.NewUnlocks > 1)
+                    entries.Add(new ActivityFeedEntry
+                    {
+                        UserId = userId,
+                        Type = ActivityType.AchievementUnlocked,
+                        Title = $"unlocked {result.NewUnlocks} achievements in {result.Game.Name}",
+                        TargetId = result.Game.Id,
+                        CreatedAt = now
+                    });
+
+                if (result.NewUnlocks > 0
+                && result.AchievementsTotal > 0
+                && result.AchievementsUnlocked == result.AchievementsTotal)
+                    entries.Add(new ActivityFeedEntry
+                    {
+                        UserId = userId,
+                        Type = ActivityType.GameFullyCompleted,
+                        Title = $"reached 100% in {result.Game.Name}",
+                        TargetId = result.Game.Id,
+                        CreatedAt = now
+                    });
+            }
+
+            return entries;
         }
     }
 }

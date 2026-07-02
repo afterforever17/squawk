@@ -21,7 +21,8 @@
         BadgeEarned = 1,
         GameImported= 2,
         FriendAdded = 3,
-        ProfileUpdated = 4
+        ProfileUpdated = 4,
+        GameFullyCompleted = 5
     }
     public enum NotificationType
     {

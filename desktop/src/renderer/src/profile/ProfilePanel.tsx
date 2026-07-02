@@ -1,14 +1,5 @@
 import { useState, type ComponentType } from 'react'
-import {
-  Check,
-  Image,
-  LogOut,
-  MessageCircle,
-  Pencil,
-  SlidersHorizontal,
-  Type,
-  UserPlus
-} from 'lucide-react'
+import { Check, Image, LogOut, Pencil, SlidersHorizontal, Type } from 'lucide-react'
 import { SiSteam } from 'react-icons/si'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip'
@@ -17,6 +8,7 @@ import { useAuth } from '@/auth/useAuth'
 import { useUpdateProfile } from './useUpdateProfile'
 import type { AvatarSource, Profile, ProfileBadge } from './types'
 import { avatarImage } from '@/lib/avatarImage'
+import { FriendActions } from '@/friends/FriendActions'
 
 const RARITY_CLASS: Record<string, string> = {
   Common: 'text-muted-foreground',
@@ -175,25 +167,16 @@ function ProfileView({
         <p className="mt-3 text-sm leading-relaxed text-foreground/85">{profile.bio}</p>
       )}
 
-      <div className="mt-4.5 flex gap-2.5">
-        {isMe ? (
+      {isMe ? (
+        <div className="mt-4.5 flex gap-2.5">
           <Button variant="secondary" size="brand" className="flex-1" onClick={onEdit}>
             <Pencil className="size-4" />
             Edit Profile
           </Button>
-        ) : (
-          <>
-            <Button variant="brand" size="brand" className="flex-1">
-              <UserPlus className="size-4" />
-              Add friend
-            </Button>
-            <Button variant="secondary" size="brand" className="flex-1" disabled>
-              <MessageCircle className="size-4" />
-              Message
-            </Button>
-          </>
-        )}
-      </div>
+        </div>
+      ) : (
+        <FriendActions userId={profile.userId} />
+      )}
 
       <div className="my-5.5 h-px bg-border" />
 

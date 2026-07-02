@@ -12,6 +12,12 @@ Content-Type: application/json
 
 { "email": "pipa@squawk.dev", "password": "{{pass}}"}
 
+### Login 2nd account
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "demo@squawk.dev", "password": "{{pass2}}"}
+
 ### Me — paste the token string from the login response
 GET {{host}}/api/auth/me
 Authorization: Bearer TOKEN_HERE
@@ -85,4 +91,29 @@ Authorization: Bearer {{token}}
 
 ### Search — too short (expect four empty arrays)
 GET {{host}}/api/search?q=f
+Authorization: Bearer {{token}}
+
+### Friends — the graph (friends / incoming / sent)
+GET {{host}}/api/friends
+Authorization: Bearer {{token}}
+
+### Friends — send a request (userId = the second account's id, from Users in DB Browser)
+POST {{host}}/api/friends
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+### Friends — accept an incoming request, as the other account (friendshipId from its own GET)
+POST {{host}}/api/friends/2/accept
+Authorization: Bearer {{token2}}
+
+### Friends — remove / ignore / cancel (one verb, three labels)
+DELETE {{host}}/api/friends/1
+Authorization: Bearer {{token}}
+
+### Friends — the activity feed
+GET {{host}}/api/friends/activity
 Authorization: Bearer {{token}}

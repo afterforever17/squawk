@@ -178,6 +178,11 @@ namespace Squawk.Api.Controllers
                 .ToListAsync();
             _db.UserAchievements.RemoveRange(unlocked);
 
+            var activity = await _db.ActivityFeedEntries
+                .Where(a => a.UserId == userId)
+                .ToListAsync();
+            _db.ActivityFeedEntries.RemoveRange(activity);
+
             _db.ExternalAccountLinks.Remove(link);
 
             await _db.SaveChangesAsync();

@@ -129,6 +129,16 @@ namespace Squawk.Infrastructure.Badges
                     BadgeId = badge.Id,
                     EarnedAt = DateTimeOffset.UtcNow
                 });
+
+                _db.ActivityFeedEntries.Add(new ActivityFeedEntry
+                {
+                    UserId = userId,
+                    Type = ActivityType.BadgeEarned,
+                    Title = $"earned the {badge.Name} badge",
+                    TargetId = badge.Id,
+                    CreatedAt = DateTimeOffset.UtcNow
+                });
+
                 awarded++;
             }
 
