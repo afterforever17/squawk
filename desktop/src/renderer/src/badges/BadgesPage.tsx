@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { ArrowUpDown, Award, Check, ChevronDown } from 'lucide-react'
 import { SiSteam } from 'react-icons/si'
 import { Button } from '@/components/ui/button'
@@ -318,6 +318,15 @@ export function BadgesPage() {
   const [sortMode, setSortMode] = useState<BadgeSortMode>('earned')
   const [sortOpen, setSortOpen] = useState(false)
   const [detail, setDetail] = useState<Badge | null>(null)
+
+  const location = useLocation()
+
+  useEffect(() => {
+    const badgeId = (location.state as { badgeId?: number } | null)?.badgeId
+    if (badgeId == null) return
+    const target = (badges ?? []).find((b) => b.id === badgeId)
+    if (target) setDetail(target)
+  }, [location.key, badges])
 
   const all = badges ?? []
   const earnedCount = all.filter((b) => b.earned).length

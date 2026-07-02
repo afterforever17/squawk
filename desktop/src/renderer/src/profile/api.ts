@@ -7,6 +7,12 @@ export async function getMyProfile(): Promise<Profile> {
   return res.json()
 }
 
+export async function getProfileById(userId: number): Promise<Profile> {
+  const res = await authedFetch(`/api/profile/${userId}`)
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
 export async function updateProfile(req: UpdateProfileRequest): Promise<Profile> {
   const res = await authedFetch('/api/profile', {
     method: 'PATCH',

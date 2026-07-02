@@ -78,3 +78,11 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "displayName": "Afterforever", "bio": "Chasing 100% the honest way. No dead servers, no co-op I'll never touch.", "avatarSource": "steam", "avatarUrl": null }
+
+### Search — cross-category (expect games / achievements / players / badges)
+GET {{host}}/api/search?q=for
+Authorization: Bearer {{token}}
+
+### Search — too short (expect four empty arrays)
+GET {{host}}/api/search?q=f
+Authorization: Bearer {{token}}
