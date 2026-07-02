@@ -48,7 +48,7 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                     b.Property<string>("IconUrl")
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("isHidden")
+                    b.Property<bool>("IsHidden")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -146,6 +146,10 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TargetExternalGameId")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TargetGroupKey")
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 

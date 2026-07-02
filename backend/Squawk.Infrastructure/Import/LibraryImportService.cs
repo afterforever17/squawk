@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Squawk.Domain.Entities;
+using Squawk.Infrastructure.Badges;
 using Squawk.Infrastructure.Persistence;
 using System;
 using System.Collections.Generic;
@@ -11,11 +12,13 @@ namespace Squawk.Infrastructure.Import
     {
         private readonly SquawkDbContext _db;
         private readonly IEnumerable<IGameLibraryProvider> _providers;
+        private readonly BadgeService _badgeService;
 
-        public LibraryImportService(SquawkDbContext db, IEnumerable<IGameLibraryProvider> providers)
+        public LibraryImportService(SquawkDbContext db, IEnumerable<IGameLibraryProvider> providers, BadgeService badgeService)
         {
             _db = db;
             _providers = providers;
+            _badgeService = badgeService;
         }
 
         public async Task<ImportSummary> ImportAsync(ExternalAccountLink link, IReadOnlyList<int> appIds, CancellationToken ct = default)
@@ -36,12 +39,15 @@ namespace Squawk.Infrastructure.Import
             link.LastImportedAt = DateTimeOffset.UtcNow;
             await  _db.SaveChangesAsync();
 
+            var badgesEarned = await _badgeService.AwardAsync(link.UserId, ct);
+
             return new ImportSummary
             {
                 GamesImported = games.Count,
                 AchievementsTotal = totalAchievements,
                 AchievementsUnlocked = unlockedAchievements,
-                GamesSkipped = appIds.Distinct().Count() - games.Count()
+                GamesSkipped = appIds.Distinct().Count() - games.Count(),
+                BadgesEarned = badgesEarned
             };
         }
 

@@ -10,7 +10,7 @@ Content-Type: application/json
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "pipa@squawk.dev", "password": "{pass}"}
+{ "email": "pipa@squawk.dev", "password": "{{pass}}"}
 
 ### Me — paste the token string from the login response
 GET {{host}}/api/auth/me
@@ -51,3 +51,8 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "filterPresetName": null, "ignoredTags": [] }
+
+
+### Badges — the global catalogue with your progress
+GET {{host}}/api/badges
+Authorization: Bearer {{token}}

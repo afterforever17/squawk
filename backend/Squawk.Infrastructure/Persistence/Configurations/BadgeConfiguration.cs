@@ -13,6 +13,7 @@ namespace Squawk.Infrastructure.Persistence.Configurations
             b.Property(x => x.Rarity).HasConversion<string>().HasMaxLength(16);
             b.Property(x => x.CriteriaType).HasConversion<string>().HasMaxLength(32);
             b.Property(x => x.TargetExternalGameId).HasMaxLength(32);
+            b.Property(x => x.TargetGroupKey).HasMaxLength(32);
             b.HasIndex(x => x.Name).IsUnique();
         }
     }

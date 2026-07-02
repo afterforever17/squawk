@@ -353,6 +353,7 @@ function DoneView({
           <Stat value={summary.gamesImported} label="Games" />
           <Stat value={summary.achievementsTotal} label="Achievements" />
           <Stat value={summary.achievementsUnlocked} label="Unlocked" accent />
+          <Stat value={summary.badgesEarned} label="Badges earned" />
         </div>
 
         {summary.gamesSkipped > 0 && (

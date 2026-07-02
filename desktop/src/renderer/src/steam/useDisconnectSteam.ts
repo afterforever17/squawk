@@ -4,6 +4,7 @@ import { STEAM_CONNECTION_KEY } from './useSteamConnection'
 import { LIBRARY_KEY } from '@/library/useLibrary'
 import { ACHIEVEMENTS_KEY } from '@/achievements/useAllAchievements'
 import { GAME_ACHIEVEMENTS_KEY } from '@/achievements/useGameAchievements'
+import { BADGES_KEY } from '@/badges/useBadges'
 import type { SteamConnection } from './types'
 
 
@@ -17,6 +18,7 @@ export function useDisconnectSteam() {
       queryClient.invalidateQueries({ queryKey: LIBRARY_KEY })
       queryClient.invalidateQueries({ queryKey: ACHIEVEMENTS_KEY })
       queryClient.invalidateQueries({ queryKey: GAME_ACHIEVEMENTS_KEY })
+      queryClient.invalidateQueries({ queryKey: BADGES_KEY })
     }
   })
 

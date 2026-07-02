@@ -6,5 +6,6 @@
         public int AchievementsTotal { get; set; }
         public int AchievementsUnlocked { get; set; }
         public int GamesSkipped { get; set; }
+        public int BadgesEarned { get; set; }
     }
 }

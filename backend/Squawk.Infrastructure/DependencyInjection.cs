@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Squawk.Domain.Entities;
 using Squawk.Infrastructure.Auth;
+using Squawk.Infrastructure.Badges;
 using Squawk.Infrastructure.Import;
 using Squawk.Infrastructure.Persistence;
 using Squawk.Infrastructure.Steam;
@@ -34,6 +35,7 @@ namespace Squawk.Infrastructure
             services.AddScoped<IGameLibraryProvider, SteamGameLibraryProvider>();
             services.AddScoped<IGameLibraryProvider, XboxGameLibraryProvider>();
             services.AddScoped<LibraryImportService>();
+            services.AddScoped<BadgeService>();
 
             return services;
         }

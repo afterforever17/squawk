@@ -11,7 +11,9 @@
         AccountsLinked = 2,
         GameFullyCompleted = 3,
         AchievementsInGame = 4,
-        Manual = 5
+        Manual = 5,
+        AchievementsInGroup = 6,
+        GroupGamesCompleted = 7
     }
     public enum ActivityType
     {

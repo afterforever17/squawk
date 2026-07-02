@@ -1,7 +1,6 @@
 import { useNavigate, useParams } from 'react-router'
 import { useState } from 'react'
 import { ChevronLeft, Trophy, ShieldCheck, TrophyIcon, Funnel, Info } from 'lucide-react'
-import { BrandBand } from '@/components/brand/BrandBand'
 import { CompletionRing } from '@/components/CompletionRing'
 import { AchievementList, type AchSortMode } from './AchievementList'
 import { useGameAchievements } from './useGameAchievements'

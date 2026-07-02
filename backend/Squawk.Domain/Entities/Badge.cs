@@ -13,6 +13,7 @@ namespace Squawk.Domain.Entities
         public BadgeCriteriaType CriteriaType { get; set; }
         public int CriteriaThreshold { get; set; }
         public string? TargetExternalGameId { get; set; }
+        public string? TargetGroupKey { get; set; }
 
         public ICollection<UserBadge> UserBadges { get; set; } = new List<UserBadge>();
     }

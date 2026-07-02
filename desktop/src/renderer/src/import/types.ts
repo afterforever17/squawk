@@ -11,4 +11,5 @@ export interface ImportSummary {
   achievementsTotal: number
   achievementsUnlocked: number
   gamesSkipped: number
+  badgesEarned: number
 }

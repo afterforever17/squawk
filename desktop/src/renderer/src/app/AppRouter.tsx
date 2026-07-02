@@ -6,7 +6,9 @@ import { LinkSteamPage } from '@/steam/LinkSteamPage'
 import { ImportPage } from '@renderer/import/ImportPage'
 import { LibraryPage } from '@renderer/library/LibraryPage'
 import { AchievementsPage } from '@/achievements/AchievementsPage'
+import { BadgesPage } from '@renderer/badges/BadgesPage'
 import { GameAchievementsPage } from '@/achievements/GameAchievementsPage'
+
 import { PersonalizationFlow } from '@renderer/personalization/PersonalizationFlow'
 
 export function AppRouter() {
@@ -21,10 +23,7 @@ export function AppRouter() {
           <Route path="library" element={<LibraryPage />} />
           <Route path="library/:appId" element={<GameAchievementsPage />} />
           <Route path="achievements" element={<AchievementsPage />} />
-          <Route
-            path="badges"
-            element={<WipPage quote="The badges are still drying at the print shop." />}
-          />
+          <Route path="badges" element={<BadgesPage />} />
           <Route
             path="tech-trees"
             element={<WipPage quote="This tree refuses to grow on demand." />}

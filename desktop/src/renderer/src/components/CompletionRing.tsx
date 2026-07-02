@@ -1,11 +1,13 @@
 export function CompletionRing({
   pct,
   className = 'size-19.5',
-  labelClassName = 'text-lg'
+  labelClassName = 'text-lg',
+  showLabel = true
 }: {
   pct: number
   className?: string
   labelClassName?: string
+  showLabel?: boolean
 }) {
   const radius = 30
   const circumference = 2 * Math.PI * radius
@@ -33,11 +35,13 @@ export function CompletionRing({
           strokeDashoffset={offset}
         />
       </svg>
-      <span
-        className={`absolute inset-0 grid place-items-center font-display ${labelClassName} text-foreground`}
-      >
-        {pct}%
-      </span>
+      {showLabel && (
+        <span
+          className={`absolute inset-0 grid place-items-center font-display ${labelClassName} text-foreground`}
+        >
+          {pct}%
+        </span>
+      )}
     </div>
   )
 }

@@ -149,7 +149,8 @@ namespace Squawk.Api.Controllers
                     GamesImported = summary.GamesImported,
                     AchievementsTotal = summary.AchievementsTotal,
                     AchievementsUnlocked = summary.AchievementsUnlocked,
-                    GamesSkipped = summary.GamesSkipped
+                    GamesSkipped = summary.GamesSkipped,
+                    BadgesEarned = summary.BadgesEarned,
                 });
             }
             catch
