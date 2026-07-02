@@ -1,6 +1,5 @@
 import { HashRouter, Routes, Route } from 'react-router'
 import { AppShell } from './AppShell'
-import { HomePage } from './HomePage'
 import { WipPage } from './Wip'
 import { LinkSteamPage } from '@/steam/LinkSteamPage'
 import { ImportPage } from '@renderer/import/ImportPage'
@@ -8,7 +7,7 @@ import { LibraryPage } from '@renderer/library/LibraryPage'
 import { AchievementsPage } from '@/achievements/AchievementsPage'
 import { BadgesPage } from '@renderer/badges/BadgesPage'
 import { GameAchievementsPage } from '@/achievements/GameAchievementsPage'
-
+import { HomePage } from '@/home/HomePage'
 import { PersonalizationFlow } from '@renderer/personalization/PersonalizationFlow'
 
 export function AppRouter() {
