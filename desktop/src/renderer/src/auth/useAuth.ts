@@ -9,14 +9,15 @@ import {
 import { getToken, saveToken, clearToken } from './token'
 import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from './types'
 
-const ME_KEY = ['me']
+export const ME_KEY = ['me']
 
 function toUser(res: AuthResponse): AuthUser {
   return {
     userId: res.userId,
     email: res.email,
     displayName: res.displayName,
-    role: res.role
+    role: res.role,
+    avatarUrl: res.avatarUrl
   }
 }
 

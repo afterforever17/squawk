@@ -1,11 +1,39 @@
 import { NavLink } from 'react-router'
-import { LogOut } from 'lucide-react'
 import { useAuth } from '@/auth/useAuth'
 import { BrandBand } from '@/components/brand/BrandBand'
 import { navItems, type NavItem } from './navItems'
 import { ProfileDialog } from './ProfileDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { SyncStatus } from './SyncStatus'
+import { useState } from 'react'
+import { avatarImage } from '@/lib/avatarImage'
+
+function SidebarAvatar({
+  displayName,
+  avatarUrl
+}: {
+  displayName?: string
+  avatarUrl?: string | null
+}) {
+  const [failed, setFailed] = useState(false)
+  const src = avatarUrl ? avatarImage(avatarUrl) : null
+  const showImage = !!src && !failed
+
+  return (
+    <div className="grid size-11 flex-none place-items-center overflow-hidden rounded-full bg-secondary font-display text-[17px] ring-2 ring-primary ring-offset-2 ring-offset-sidebar">
+      {showImage ? (
+        <img
+          src={src!}
+          alt=""
+          onError={() => setFailed(true)}
+          className="size-full rounded-full object-cover"
+        />
+      ) : (
+        displayName?.charAt(0).toUpperCase()
+      )}
+    </div>
+  )
+}
 
 function SidebarNavItem({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -34,7 +62,7 @@ function SidebarNavItem({ item }: { item: NavItem }) {
   )
 }
 export function Sidebar() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const mainItems = navItems.filter((item) => !item.adminOnly)
   const adminItem = navItems.find((item) => item.adminOnly)
   return (
@@ -42,9 +70,7 @@ export function Sidebar() {
       <BrandBand />
       <div className="px-4 pt-4.5 pb-3.5">
         <div className="flex items-center gap-3">
-          <div className="grid size-11 flex-none place-items-center rounded-full bg-secondary font-display text-base ring-2 ring-primary ring-offset-2 ring-offset-sidebar">
-            {user?.displayName?.charAt(0).toUpperCase()}
-          </div>
+          <SidebarAvatar displayName={user?.displayName} avatarUrl={user?.avatarUrl} />
           <div>
             <div className="text-base font-semibold">{user?.displayName}</div>
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -66,13 +92,6 @@ export function Sidebar() {
       <div className="border-t border-border px-3 pt-2.5 pb-3">
         <SyncStatus />
         <SettingsDialog />
-        <button
-          onClick={() => logout().catch(console.error)}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.25 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        >
-          <LogOut className="size-5" />
-          Log out
-        </button>
       </div>
     </aside>
   )

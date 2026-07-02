@@ -56,3 +56,25 @@ Content-Type: application/json
 ### Badges — the global catalogue with your progress
 GET {{host}}/api/badges
 Authorization: Bearer {{token}}
+
+### Profile — read mine
+GET {{host}}/api/profile
+Authorization: Bearer {{token}}
+
+### Profile — read another user's (swap the id for a real second account)
+GET {{host}}/api/profile/1
+Authorization: Bearer {{token}}
+
+### Profile — save edits (name + motto, keep the monogram)
+PATCH {{host}}/api/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "displayName": "Afterforever", "bio": "Chasing 100% the honest way. No dead servers, no co-op I'll never touch.", "avatarSource": "monogram", "avatarUrl": null }
+
+### Profile — save edits (pull the linked account's avatar)
+PATCH {{host}}/api/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "displayName": "Afterforever", "bio": "Chasing 100% the honest way. No dead servers, no co-op I'll never touch.", "avatarSource": "steam", "avatarUrl": null }

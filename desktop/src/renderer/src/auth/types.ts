@@ -13,7 +13,8 @@ export interface AuthUser {
   userId: number
   email: string
   displayName: string
-  role: string
+  role: string,
+  avatarUrl?: string | null
 }
 
 export interface AuthResponse extends AuthUser {

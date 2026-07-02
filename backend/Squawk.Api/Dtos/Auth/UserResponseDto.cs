@@ -6,4 +6,5 @@ public class UserResponseDto
     public string Email { get; set; } = null!;
     public string DisplayName { get; set; } = null!;
     public string Role { get; set; } = null!;
+    public string? AvatarUrl { get; set; }
 }

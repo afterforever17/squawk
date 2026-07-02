@@ -97,12 +97,18 @@ namespace Squawk.Api.Controllers
             var user = await _db.Users.FindAsync(id);
             if (user is null) return Unauthorized();
 
+            var avatarUrl = await _db.GamerProfiles
+                .Where(p => p.UserId == id)
+                .Select(p => p.AvatarUrl)
+                .FirstOrDefaultAsync();
+
             return Ok(new UserResponseDto
             {
                 UserId = user.Id,
                 Email = user.Email,
                 DisplayName = user.DisplayName,
-                Role = user.Role.ToString()
+                Role = user.Role.ToString(),
+                AvatarUrl = avatarUrl
             });
         }
     }
