@@ -7,6 +7,7 @@ import { ACHIEVEMENTS_KEY } from '@/achievements/useAllAchievements'
 import { GAME_ACHIEVEMENTS_KEY } from '@/achievements/useGameAchievements'
 import { BADGES_KEY } from '@/badges/useBadges'
 import { PROFILE_KEY } from '@/profile/useProfile'
+import { EVENTS_KEY } from '@renderer/events/useEvents'
 
 export function useImportGames() {
   const queryClient = useQueryClient()
@@ -19,6 +20,7 @@ export function useImportGames() {
       queryClient.invalidateQueries({ queryKey: GAME_ACHIEVEMENTS_KEY })
       queryClient.invalidateQueries({ queryKey: BADGES_KEY })
       queryClient.invalidateQueries({ queryKey: PROFILE_KEY })
+      queryClient.invalidateQueries({ queryKey: EVENTS_KEY })
     }
   })
 }

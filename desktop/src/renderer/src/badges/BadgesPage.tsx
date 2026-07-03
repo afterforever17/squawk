@@ -11,6 +11,7 @@ import { BadgeMedallion } from '@renderer/components/BadgeMedallion'
 import { useSteamConnection } from '@/steam/useSteamConnection'
 import { useBadges } from './useBadges'
 import type { Badge, BadgeMember } from './types'
+import { RARITY_CLASS } from '@renderer/lib/rarity'
 
 type BadgeFilter = 'all' | 'earned' | 'progress'
 type BadgeSortMode = 'earned' | 'close' | 'rarity' | 'name'
@@ -29,13 +30,6 @@ const SORT_OPTIONS: Record<BadgeSortMode, string> = {
 }
 
 const RARITY_RANK: Record<string, number> = { Common: 0, Uncommon: 1, Rare: 2, Legendary: 3 }
-
-const RARITY_CLASS: Record<string, string> = {
-  Common: 'text-muted-foreground',
-  Uncommon: 'text-chart-5',
-  Rare: 'text-brand-yellow',
-  Legendary: 'text-[#F4CE74] [text-shadow:0_0_10px_rgba(236,178,62,0.5)]'
-}
 
 const coverGradients = [
   'linear-gradient(150deg,#5fb56e,#28532f)',

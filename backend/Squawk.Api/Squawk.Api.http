@@ -117,3 +117,80 @@ Authorization: Bearer {{token}}
 ### Friends — the activity feed
 GET {{host}}/api/friends/activity
 Authorization: Bearer {{token}}
+
+### Events — the catalogue with your participation + progress
+GET {{host}}/api/events
+Authorization: Bearer {{token}}
+
+### Events — join one (id from the GET; only while the event is active)
+POST {{host}}/api/events/1/join
+Authorization: Bearer {{token}}
+
+
+### Admin — the catalogue
+GET {{host}}/api/admin/catalogue
+Authorization: Bearer {{token}}
+
+### Admin — add a game by appid (reference data, nobody needs to own it)
+POST {{host}}/api/admin/catalogue
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "appId": 2440510 }
+
+### Admin — game drill-in (achievements + tags + vocabulary)
+GET {{host}}/api/admin/catalogue/1293830
+Authorization: Bearer {{token}}
+
+### Admin — toggle one tag (id from the drill-in)
+PUT {{host}}/api/admin/achievements/1/tags
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "label": "grindy", "enabled": true }
+
+### Admin — hidden-only description edit
+PUT {{host}}/api/admin/achievements/1/description
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "description": "The real description, in plain words." }
+
+### Admin — mark as curated (400s while anything is untagged)
+PUT {{host}}/api/admin/catalogue/1551360/curated
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "isCurated": true }
+
+### Admin — franchise groups for the form
+GET {{host}}/api/admin/groups
+Authorization: Bearer {{token}}
+
+### Admin — create an event with its inline reward badge
+POST {{host}}/api/admin/events
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Autumn Achievement Rush",
+  "description": "Two weeks of unlocking. Any game counts.",
+  "bannerUrl": null,
+  "startsAt": "2026-07-15T00:00:00+00:00",
+  "endsAt": "2026-07-29T23:59:00+00:00",
+  "goalCount": 25,
+  "targetExternalGameId": null,
+  "targetGroupKey": null,
+  "badgeName": "Autumn Champion",
+  "badgeDescription": "Completed the Autumn Achievement Rush.",
+  "badgeRarity": "Rare",
+  "badgeGlyph": "medal"
+}
+
+### Admin — close an active event early
+POST {{host}}/api/admin/events/1/close
+Authorization: Bearer {{token}}
+
+### Admin — delete an upcoming event (id from GET /api/events)
+DELETE {{host}}/api/admin/events/5
+Authorization: Bearer {{token}}

@@ -6,6 +6,7 @@ using Squawk.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Squawk.Infrastructure.Events;
 
 namespace Squawk.Infrastructure.Import
 {
@@ -14,12 +15,14 @@ namespace Squawk.Infrastructure.Import
         private readonly SquawkDbContext _db;
         private readonly IEnumerable<IGameLibraryProvider> _providers;
         private readonly BadgeService _badgeService;
+        private readonly EventService _eventService;
 
-        public LibraryImportService(SquawkDbContext db, IEnumerable<IGameLibraryProvider> providers, BadgeService badgeService)
+        public LibraryImportService(SquawkDbContext db, IEnumerable<IGameLibraryProvider> providers, BadgeService badgeService, EventService eventService)
         {
             _db = db;
             _providers = providers;
             _badgeService = badgeService;
+            _eventService = eventService;
         }
 
         public async Task<ImportSummary> ImportAsync(ExternalAccountLink link, IReadOnlyList<int> appIds, CancellationToken ct = default)
@@ -29,8 +32,6 @@ namespace Squawk.Infrastructure.Import
 
             var results = new List<GameImportResult>();
 
-            var totalAchievements = 0;
-            var unlockedAchievements = 0;
 
             foreach (var game in games)
             {
@@ -48,12 +49,13 @@ namespace Squawk.Infrastructure.Import
             }
 
             var badgesEarned = await _badgeService.AwardAsync(link.UserId, ct);
+            await _eventService.EvaluateAsync(link.UserId, ct);
 
             return new ImportSummary
             {
                 GamesImported = games.Count,
-                AchievementsTotal = totalAchievements,
-                AchievementsUnlocked = unlockedAchievements,
+                AchievementsTotal = results.Sum(r => r.AchievementsTotal),
+                AchievementsUnlocked = results.Sum(r => r.AchievementsUnlocked),
                 GamesSkipped = appIds.Distinct().Count() - games.Count(),
                 BadgesEarned = badgesEarned
             };

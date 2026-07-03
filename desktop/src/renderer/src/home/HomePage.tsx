@@ -14,16 +14,10 @@ import { useAllAchievements } from '@/achievements/useAllAchievements'
 import { useBadges } from '@/badges/useBadges'
 import type { Badge } from '@/badges/types'
 import { HomeHero } from './HomeHero'
+import { RARITY_CLASS } from '@renderer/lib/rarity'
 
 const JUMP_LIMIT = 6
 const RECENT_LIMIT = 3
-
-const RARITY_CLASS: Record<string, string> = {
-  Common: 'text-muted-foreground',
-  Uncommon: 'text-chart-5',
-  Rare: 'text-brand-yellow',
-  Legendary: 'text-[#F4CE74]'
-}
 
 function badgeProgress(badge: Badge): number {
   if (badge.earned) return 100

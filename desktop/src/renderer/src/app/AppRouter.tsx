@@ -8,6 +8,8 @@ import { AchievementsPage } from '@/achievements/AchievementsPage'
 import { BadgesPage } from '@renderer/badges/BadgesPage'
 import { GameAchievementsPage } from '@/achievements/GameAchievementsPage'
 import { HomePage } from '@/home/HomePage'
+import { EventsPage } from '@/events/EventsPage'
+import { AdminPage } from '@/admin/AdminPage'
 import { PersonalizationFlow } from '@renderer/personalization/PersonalizationFlow'
 
 export function AppRouter() {
@@ -27,18 +29,12 @@ export function AppRouter() {
             path="tech-trees"
             element={<WipPage quote="This tree refuses to grow on demand." />}
           />
-          <Route
-            path="events"
-            element={<WipPage quote="This event has been postponed into next semester." />}
-          />
+          <Route path="events" element={<EventsPage />} />
           <Route
             path="extensions"
             element={<WipPage quote="Sorry, this page was procrastinated into oblivion." />}
           />
-          <Route
-            path="admin"
-            element={<WipPage quote="Access granted. The content, however, has fled." />}
-          />
+          <Route path="admin" element={<AdminPage />} />
           <Route path="*" element={<WipPage quote="This page wandered off the map." />} />
         </Route>
       </Routes>

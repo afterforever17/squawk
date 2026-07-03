@@ -144,6 +144,25 @@ namespace Squawk.Infrastructure.Steam
             return schema;
         }
 
+        public async Task<string?> GetStoreNameAsync(int appId, CancellationToken ct = default)
+        {
+            var url = $"https://store.steampowered.com/api/appdetails?appids={appId}&filters=basic&l=english";
+
+            using var response = await _http.GetAsync(url, ct);
+            if (!response.IsSuccessStatusCode) return null;
+
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+            if (!doc.RootElement.TryGetProperty(appId.ToString(), out var entry)) return null;
+            if (!entry.TryGetProperty("success", out var success) || !success.GetBoolean()) return null;
+            if (!entry.TryGetProperty("data", out var data)) return null;
+            if (!data.TryGetProperty("name", out var name)) return null;
+
+            var text = name.GetString();
+            return string.IsNullOrWhiteSpace(text) ? null : text;
+        }
+
         public async Task<IReadOnlyList<SteamPlayerAchievement>> GetPlayerAchievementsAsync(string steamId, int appId, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(_settings.ApiKey))

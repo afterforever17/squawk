@@ -178,7 +178,21 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("GoalCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RewardBadgeId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TargetExternalGameId")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TargetGroupKey")
+                        .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
@@ -187,6 +201,8 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RewardBadgeId");
 
                     b.ToTable("Events");
                 });
@@ -685,6 +701,33 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                     b.ToTable("UserBadges");
                 });
 
+            modelBuilder.Entity("Squawk.Domain.Entities.UserEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserEvents");
+                });
+
             modelBuilder.Entity("Squawk.Domain.Entities.UserExtensionSetting", b =>
                 {
                     b.Property<int>("Id")
@@ -744,6 +787,16 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Squawk.Domain.Entities.Event", b =>
+                {
+                    b.HasOne("Squawk.Domain.Entities.Badge", "RewardBadge")
+                        .WithMany()
+                        .HasForeignKey("RewardBadgeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("RewardBadge");
                 });
 
             modelBuilder.Entity("Squawk.Domain.Entities.ExternalAccountLink", b =>
@@ -916,6 +969,25 @@ namespace Squawk.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Squawk.Domain.Entities.UserEvent", b =>
+                {
+                    b.HasOne("Squawk.Domain.Entities.Event", "Event")
+                        .WithMany("Participants")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Squawk.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Squawk.Domain.Entities.UserExtensionSetting", b =>
                 {
                     b.HasOne("Squawk.Domain.Entities.InstalledExtension", "InstalledExtension")
@@ -945,6 +1017,11 @@ namespace Squawk.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Squawk.Domain.Entities.Badge", b =>
                 {
                     b.Navigation("UserBadges");
+                });
+
+            modelBuilder.Entity("Squawk.Domain.Entities.Event", b =>
+                {
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("Squawk.Domain.Entities.ExternalAccountLink", b =>

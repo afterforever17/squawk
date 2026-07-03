@@ -19,6 +19,7 @@ namespace Squawk.Infrastructure.Persistence
         public DbSet<UserAchievement> UserAchievements => Set<UserAchievement>();
         public DbSet<Badge> Badges => Set<Badge>();
         public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+        public DbSet<UserEvent> UserEvents => Set<UserEvent>();
         public DbSet<Event> Events => Set<Event>();
         public DbSet<Friendship> Friendships => Set<Friendship>();
         public DbSet<Message> Messages => Set<Message>();
